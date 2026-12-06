@@ -1,0 +1,940 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#edf6ff">
+    <meta name="description" content="Spendly helps you track transactions, manage budgets, build savings goals and understand your finances.">
+
+    <title>Spendly | Personal Finance</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.1/dist/chart.umd.min.js"></script>
+    <script src="script.js" defer></script>
+    <script src="transaction-edit-modal.js" defer></script>
+    <script src="transaction-notes.js" defer></script>
+    <script src="dashboard.js" defer></script>
+    <script src="savings.js" defer></script>
+    <script src="backup.js" defer></script>
+    <script src="accounts.js" defer></script>
+    <script src="navigation.js" defer></script>
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- HEADER -->
+    <header class="app-header">
+        <div>
+            <h1>Spendly<span>.</span></h1>
+            <p>Your money, under control.</p>
+        </div>
+
+        <div id="current-date" class="current-date"></div>
+    </header>
+
+    <main>
+
+        <!-- DASHBOARD WELCOME PANEL -->
+        <section class="welcome-panel">
+            <div class="welcome-content">
+
+                <span class="welcome-tag">
+                    PERSONAL FINANCE DASHBOARD
+                </span>
+
+                <h2>Welcome to Spendly.</h2>
+
+                <p>
+                    Take charge of your money, track your spending,
+                    and keep moving towards your financial goals.
+                </p>
+
+                <div class="welcome-actions">
+                    <a href="#add-transaction" class="welcome-primary">
+                        + Add Transaction
+                    </a>
+
+                    <a href="#transactions" class="welcome-secondary">
+                        View Transactions
+                    </a>
+                </div>
+
+            </div>
+
+            <div class="welcome-decoration" aria-hidden="true">
+                <div class="welcome-circle circle-one"></div>
+                <div class="welcome-circle circle-two"></div>
+                <div class="welcome-symbol">S.</div>
+            </div>
+        </section>
+
+
+        <!-- FINANCIAL SUMMARY -->
+        <section class="summary-grid">
+
+            <article class="summary-card balance-card">
+                <p>Total Balance</p>
+                <h2 id="total-balance">KES 0</h2>
+            </article>
+
+            <article class="summary-card">
+                <p>Total Income</p>
+                <h2 id="total-income" class="income-text">KES 0</h2>
+            </article>
+
+            <article class="summary-card">
+                <p>Total Expenses</p>
+                <h2 id="total-expenses" class="expense-text">KES 0</h2>
+            </article>
+
+        </section>
+
+
+        <!-- ACCOUNTS AND WALLETS -->
+        <section class="section-card" id="accounts">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Accounts &amp; Wallets</h2>
+                    <p>Manage the places where you keep your money.</p>
+                </div>
+            </div>
+
+            <div class="account-summary">
+                <p>Total across accounts</p>
+                <h2 id="accounts-total-balance">KES 0.00</h2>
+            </div>
+
+            <div class="subsection-heading">
+                <h3>Add an account</h3>
+            </div>
+
+            <form id="account-form" class="transaction-form">
+
+                <div class="form-group">
+                    <label for="account-name">Account name</label>
+                    <input
+                        type="text"
+                        id="account-name"
+                        maxlength="60"
+                        placeholder="e.g. My M-Pesa"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="account-type">Account type</label>
+                    <select id="account-type" required>
+                        <option value="mobile-money">Mobile Money</option>
+                        <option value="cash">Cash</option>
+                        <option value="bank">Bank Account</option>
+                        <option value="savings">Savings Account</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="account-opening-balance">Opening balance (KES)</label>
+                    <input
+                        type="number"
+                        id="account-opening-balance"
+                        min="0"
+                        step="0.01"
+                        value="0"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="primary-button" id="account-submit-button">
+                    Add Account
+                </button>
+
+            </form>
+
+            <div class="subsection-heading">
+                <h3>Your accounts</h3>
+            </div>
+
+            <div id="accounts-list" class="accounts-grid">
+                <p>Your accounts will appear here.</p>
+            </div>
+
+
+            <!-- ACCOUNT TRANSFERS -->
+            <div class="subsection-heading">
+                <h3>Transfer between accounts</h3>
+            </div>
+
+            <p>
+                Move money between your own accounts without recording it
+                as income or an expense.
+            </p>
+
+            <form id="transfer-form" class="transaction-form">
+
+                <div class="form-group">
+                    <label for="transfer-from">From account</label>
+                    <select id="transfer-from" required>
+                        <option value="">Select source account</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="transfer-to">To account</label>
+                    <select id="transfer-to" required>
+                        <option value="">Select destination account</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="transfer-amount">Amount (KES)</label>
+                    <input
+                        type="number"
+                        id="transfer-amount"
+                        min="0.01"
+                        step="0.01"
+                        placeholder="e.g. 1000"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="transfer-date">Transfer date</label>
+                    <input
+                        type="date"
+                        id="transfer-date"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="transfer-description">Description (optional)</label>
+                    <input
+                        type="text"
+                        id="transfer-description"
+                        maxlength="100"
+                        placeholder="e.g. M-Pesa to cash"
+                    >
+                </div>
+
+                <button
+                    type="submit"
+                    class="primary-button"
+                    id="transfer-submit-button"
+                >
+                    Transfer Money
+                </button>
+
+            </form>
+
+            <p
+                id="transfer-status"
+                class="backup-status"
+                role="status"
+                aria-live="polite"
+            ></p>
+
+            <div class="subsection-heading">
+                <h3>Transfer history</h3>
+            </div>
+
+            <div id="transfers-list">
+                <p>Your transfers will appear here.</p>
+            </div>
+
+        </section>
+
+
+        <!-- MONTHLY BUDGETS -->
+        <section class="section-card" id="budgets">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Monthly Budgets</h2>
+                    <p>Keep your spending within limits.</p>
+                </div>
+
+                <span id="budget-month" class="month-label"></span>
+            </div>
+
+            <form id="budget-form" class="budget-form">
+
+                <div class="form-group">
+                    <label for="budget-category">Category</label>
+                    <select id="budget-category" required></select>
+                </div>
+
+                <div class="form-group">
+                    <label for="budget-amount">Monthly limit (KES)</label>
+                    <input
+                        type="number"
+                        id="budget-amount"
+                        min="1"
+                        step="0.01"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="primary-button">
+                    Save Budget
+                </button>
+
+            </form>
+
+            <div id="budget-list" class="budget-grid"></div>
+
+        </section>
+
+
+        <!-- SAVINGS GOALS -->
+        <section class="section-card" id="savings">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Savings Goals</h2>
+                    <p>Set targets, save consistently and track your progress.</p>
+                </div>
+            </div>
+
+            <form id="savings-goal-form" class="savings-goal-form">
+
+                <div class="form-group">
+                    <label for="goal-name">Goal name</label>
+                    <input
+                        type="text"
+                        id="goal-name"
+                        maxlength="80"
+                        placeholder="e.g. New laptop"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="goal-target">Target amount (KES)</label>
+                    <input
+                        type="number"
+                        id="goal-target"
+                        min="1"
+                        step="0.01"
+                        placeholder="e.g. 50000"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="goal-date">Target date</label>
+                    <input
+                        type="date"
+                        id="goal-date"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="primary-button">
+                    Create Savings Goal
+                </button>
+
+            </form>
+
+            <div id="savings-goals-list" class="savings-goals-grid"></div>
+
+        </section>
+
+
+        <!-- RECURRING TRANSACTIONS -->
+        <section class="section-card" id="recurring">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Recurring Transactions</h2>
+                    <p>Automatically record regular income and expenses.</p>
+                </div>
+            </div>
+
+            <form id="recurring-form" class="transaction-form">
+
+                <div class="form-group">
+                    <label for="recurring-description">Description</label>
+                    <input
+                        type="text"
+                        id="recurring-description"
+                        maxlength="100"
+                        placeholder="e.g. Monthly rent"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="recurring-amount">Amount (KES)</label>
+                    <input
+                        type="number"
+                        id="recurring-amount"
+                        min="0.01"
+                        step="0.01"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="recurring-type">Type</label>
+                    <select id="recurring-type">
+                        <option value="expense">Expense</option>
+                        <option value="income">Income</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="recurring-category">Category</label>
+                    <select id="recurring-category">
+                        <option>Food</option>
+                        <option>Transport</option>
+                        <option>Education</option>
+                        <option>Shopping</option>
+                        <option>Entertainment</option>
+                        <option>Bills</option>
+                        <option>Salary</option>
+                        <option>Business</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="recurring-frequency">Frequency</label>
+                    <select id="recurring-frequency">
+                        <option value="weekly">Every week</option>
+                        <option value="monthly">Every month</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="recurring-start-date">First due date</label>
+                    <input
+                        type="date"
+                        id="recurring-start-date"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="primary-button">
+                    Create Recurring Transaction
+                </button>
+
+            </form>
+
+            <div class="subsection-heading">
+                <h3>Your recurring rules</h3>
+            </div>
+
+            <div id="recurring-list" class="recurring-list"></div>
+
+        </section>
+
+
+        <!-- MONTHLY REPORT -->
+        <section class="section-card" id="reports">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Monthly Report</h2>
+                    <p>Review your financial performance.</p>
+                </div>
+            </div>
+
+            <div class="report-controls">
+                <div class="form-group">
+                    <label for="report-month">Choose month</label>
+                    <input type="month" id="report-month">
+                </div>
+            </div>
+
+            <div class="report-grid">
+
+                <article class="report-card">
+                    <p>Income</p>
+                    <h3 id="report-income" class="income-text">KES 0</h3>
+                </article>
+
+                <article class="report-card">
+                    <p>Expenses</p>
+                    <h3 id="report-expenses" class="expense-text">KES 0</h3>
+                </article>
+
+                <article class="report-card">
+                    <p>Net savings</p>
+                    <h3 id="report-net">KES 0</h3>
+                </article>
+
+            </div>
+
+            <div class="report-insight">
+                <p class="report-label">Top spending category</p>
+                <h3 id="report-top-category">No expenses recorded</h3>
+                <p id="report-top-amount"></p>
+            </div>
+
+            <div class="subsection-heading">
+                <h3>Budget performance for selected month</h3>
+            </div>
+
+            <div id="report-budget-list" class="report-budget-list"></div>
+
+        </section>
+
+
+        <!-- ANALYTICS -->
+        <section class="analytics-section" id="analytics">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Analytics</h2>
+                    <p>Understand where your money goes.</p>
+                </div>
+            </div>
+
+            <div class="chart-grid">
+
+                <article class="chart-card">
+                    <h3>Expenses by Category</h3>
+
+                    <div class="chart-container">
+                        <canvas id="category-chart"></canvas>
+                    </div>
+                </article>
+
+                <article class="chart-card">
+                    <h3>Monthly Overview</h3>
+
+                    <div class="chart-container">
+                        <canvas id="monthly-chart"></canvas>
+                    </div>
+                </article>
+
+            </div>
+
+        </section>
+
+
+        <!-- ADD TRANSACTION -->
+        <section class="section-card" id="add-transaction">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Add Transaction</h2>
+                    <p>Record money coming in or going out.</p>
+                </div>
+            </div>
+
+            <form id="transaction-form" class="transaction-form">
+
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <input
+                        type="text"
+                        id="description"
+                        maxlength="100"
+                        placeholder="e.g. Groceries"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="amount">Amount (KES)</label>
+                    <input
+                        type="number"
+                        id="amount"
+                        min="0.01"
+                        step="0.01"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="type">Transaction Type</label>
+                    <select id="type">
+                        <option value="expense">Expense</option>
+                        <option value="income">Income</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="category">Category</label>
+                    <select id="category">
+                        <option>Food</option>
+                        <option>Transport</option>
+                        <option>Education</option>
+                        <option>Shopping</option>
+                        <option>Entertainment</option>
+                        <option>Bills</option>
+                        <option>Salary</option>
+                        <option>Business</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="payment-method">Payment Method</label>
+                    <select id="payment-method" required>
+                        <option value="Not specified">Not specified</option>
+                        <option value="M-Pesa">M-Pesa</option>
+                        <option value="Cash">Cash</option>
+                        <option value="Bank">Bank</option>
+                        <option value="Card">Card</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="transaction-date">Date</label>
+                    <input
+                        type="date"
+                        id="transaction-date"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="primary-button">
+                    Add Transaction
+                </button>
+
+            </form>
+
+        </section>
+
+
+        <!-- TRANSACTION MANAGEMENT -->
+        <section class="section-card" id="transactions">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Transactions</h2>
+                    <p>Search, filter and manage your financial activity.</p>
+                </div>
+
+                <button
+                    id="export-button"
+                    class="secondary-button"
+                    type="button"
+                >
+                    Export CSV
+                </button>
+            </div>
+
+            <div class="transaction-tools">
+
+                <div class="form-group search-group">
+                    <label for="search-transactions">Search transactions</label>
+                    <input
+                        type="search"
+                        id="search-transactions"
+                        placeholder="Search descriptions or categories..."
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="filter-type">Filter by type</label>
+                    <select id="filter-type">
+                        <option value="all">All transactions</option>
+                        <option value="income">Income</option>
+                        <option value="expense">Expenses</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="filter-category">Filter by category</label>
+                    <select id="filter-category">
+                        <option value="all">All categories</option>
+                        <option>Food</option>
+                        <option>Transport</option>
+                        <option>Education</option>
+                        <option>Shopping</option>
+                        <option>Entertainment</option>
+                        <option>Bills</option>
+                        <option>Salary</option>
+                        <option>Business</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div id="transaction-count" class="transaction-count"></div>
+
+            <div id="transaction-list" class="transaction-list"></div>
+
+            <div class="pagination">
+
+                <button
+                    id="previous-page"
+                    class="page-button"
+                    type="button"
+                >
+                    Previous
+                </button>
+
+                <span id="page-info">Page 1 of 1</span>
+
+                <button
+                    id="next-page"
+                    class="page-button"
+                    type="button"
+                >
+                    Next
+                </button>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- EDIT TRANSACTION MODAL -->
+    <div
+        id="edit-transaction-modal"
+        class="spendly-modal-overlay"
+        hidden
+    >
+
+        <section
+            class="spendly-edit-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="edit-modal-title"
+        >
+
+            <div class="spendly-edit-modal-header">
+
+                <div>
+                    <h2 id="edit-modal-title">Edit Transaction</h2>
+                    <p>Update the details of this transaction.</p>
+                </div>
+
+                <button
+                    type="button"
+                    id="close-edit-modal"
+                    class="edit-modal-close"
+                    aria-label="Close edit window"
+                >
+                    &times;
+                </button>
+
+            </div>
+
+
+            <form
+                id="edit-transaction-form"
+                class="edit-transaction-form"
+            >
+
+                <div class="edit-transaction-grid">
+
+                    <div class="form-group">
+                        <label for="edit-description">Description</label>
+                        <input
+                            type="text"
+                            id="edit-description"
+                            maxlength="100"
+                            required
+                        >
+                    </div>
+
+
+                    <div class="form-group">
+                        <label for="edit-amount">Amount (KES)</label>
+                        <input
+                            type="number"
+                            id="edit-amount"
+                            min="0.01"
+                            step="0.01"
+                            required
+                        >
+                    </div>
+
+
+                    <div class="form-group">
+                        <label for="edit-type">Transaction Type</label>
+                        <select id="edit-type" required>
+                            <option value="expense">Expense</option>
+                            <option value="income">Income</option>
+                        </select>
+                    </div>
+
+
+                    <div class="form-group">
+                        <label for="edit-category">Category</label>
+                        <select id="edit-category" required>
+                            <option>Food</option>
+                            <option>Transport</option>
+                            <option>Education</option>
+                            <option>Shopping</option>
+                            <option>Entertainment</option>
+                            <option>Bills</option>
+                            <option>Salary</option>
+                            <option>Business</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+
+
+                    <div class="form-group">
+                        <label for="edit-payment-method">Payment Method</label>
+                        <select id="edit-payment-method" required>
+                            <option value="Not specified">Not specified</option>
+                            <option value="M-Pesa">M-Pesa</option>
+                            <option value="Cash">Cash</option>
+                            <option value="Bank">Bank</option>
+                            <option value="Card">Card</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+
+                    <div class="form-group">
+                        <label for="edit-date">Date</label>
+                        <input
+                            type="date"
+                            id="edit-date"
+                            required
+                        >
+                    </div>
+
+
+                    <div class="form-group edit-account-group">
+                        <label for="edit-account">Account</label>
+                        <select id="edit-account">
+                            <option value="">No account selected</option>
+                        </select>
+                    </div>
+
+                </div>
+
+
+                <div class="edit-transaction-actions">
+
+                    <button
+                        type="button"
+                        id="cancel-edit-transaction"
+                        class="edit-modal-cancel"
+                    >
+                        Cancel
+                    </button>
+
+                    <button
+                        type="submit"
+                        class="edit-modal-save"
+                    >
+                        Save Changes
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </div>
+
+
+    <!-- DATA BACKUP AND RESTORE -->
+    <section class="section-card backup-section" id="backup">
+
+        <div class="section-heading">
+            <div>
+                <h2>Data Backup &amp; Restore</h2>
+                <p>
+                    Keep a safe copy of your Spendly data and restore it when needed.
+                </p>
+            </div>
+        </div>
+
+        <div class="backup-actions">
+
+            <div class="backup-action-card">
+                <h3>Export a backup</h3>
+
+                <p>
+                    Download your transactions, budgets, recurring rules,
+                    savings goals, accounts and transfers in one JSON file.
+                </p>
+
+                <button
+                    id="backup-export-button"
+                    class="primary-button"
+                    type="button"
+                >
+                    Download Full Backup
+                </button>
+            </div>
+
+            <div class="backup-action-card">
+
+                <h3>Restore a backup</h3>
+
+                <p>
+                    Choose a Spendly JSON backup. Your current data will
+                    remain untouched until you confirm the restore.
+                </p>
+
+                <label
+                    class="backup-file-label"
+                    for="backup-file-input"
+                >
+                    Choose backup file
+                </label>
+
+                <input
+                    id="backup-file-input"
+                    type="file"
+                    accept=".json,application/json"
+                >
+
+                <div
+                    id="backup-preview"
+                    class="backup-preview"
+                    aria-live="polite"
+                >
+                    No backup file selected.
+                </div>
+
+                <button
+                    id="backup-restore-button"
+                    class="secondary-button"
+                    type="button"
+                    disabled
+                >
+                    Restore Selected Backup
+                </button>
+
+            </div>
+
+        </div>
+
+        <p class="backup-warning">
+            Restoring a backup replaces the transactions, budgets, recurring rules,
+            savings goals, accounts and transfers currently saved in this browser.
+            Export a backup first if you may need the current data later.
+        </p>
+
+        <p
+            id="backup-status"
+            class="backup-status"
+            role="status"
+            aria-live="polite"
+        ></p>
+
+    </section>
+
+
+    <!-- FOOTER -->
+    <footer>
+        <p>Spendly. Take control of your money.</p>
+    </footer>
+
+</div>
+
+</body>
+</html>
