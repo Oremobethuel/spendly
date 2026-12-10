@@ -225,7 +225,6 @@
         }
 
         // Update the existing transaction.
-        // Its ID remains unchanged so its saved note stays attached.
         transaction.description = description;
         transaction.amount = amount;
         transaction.type = type;
@@ -239,9 +238,18 @@
             delete transaction.accountId;
         }
 
-        // Save and refresh the application.
+        // Save locally first.
         saveTransactions();
         refreshDashboard();
+
+        // Notify the cloud module only after a successful local save.
+        window.dispatchEvent(
+            new CustomEvent("spendly:transaction-edited", {
+                detail: {
+                    transactionId: editingTransactionId
+                }
+            })
+        );
 
         closeEditModal();
 
@@ -255,9 +263,6 @@
     // --------------------------------------
     // 7. CONNECT EXISTING EDIT BUTTON
     // --------------------------------------
-
-    // The existing transaction cards already call editTransaction(id).
-    // We replace that function with the new modal-based editor.
 
     window.editTransaction = function (id) {
         const transaction = transactions.find(item => item.id === id);

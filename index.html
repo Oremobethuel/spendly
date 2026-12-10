@@ -11,7 +11,16 @@
 
     <link rel="stylesheet" href="style.css">
 
+    <!-- CHARTS -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.1/dist/chart.umd.min.js"></script>
+
+    <!-- SUPABASE -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <script src="supabase-config.js" defer></script>
+    <script src="supabase-client.js" defer></script>
+    <script src="auth.js" defer></script>
+
+    <!-- SPENDLY MODULES -->
     <script src="script.js" defer></script>
     <script src="transaction-edit-modal.js" defer></script>
     <script src="transaction-notes.js" defer></script>
@@ -72,7 +81,6 @@
             </div>
         </section>
 
-
         <!-- FINANCIAL SUMMARY -->
         <section class="summary-grid">
 
@@ -92,7 +100,6 @@
             </article>
 
         </section>
-
 
         <!-- ACCOUNTS AND WALLETS -->
         <section class="section-card" id="accounts">
@@ -162,7 +169,6 @@
             <div id="accounts-list" class="accounts-grid">
                 <p>Your accounts will appear here.</p>
             </div>
-
 
             <!-- ACCOUNT TRANSFERS -->
             <div class="subsection-heading">
@@ -248,7 +254,6 @@
 
         </section>
 
-
         <!-- MONTHLY BUDGETS -->
         <section class="section-card" id="budgets">
 
@@ -288,7 +293,6 @@
             <div id="budget-list" class="budget-grid"></div>
 
         </section>
-
 
         <!-- SAVINGS GOALS -->
         <section class="section-card" id="savings">
@@ -343,7 +347,6 @@
             <div id="savings-goals-list" class="savings-goals-grid"></div>
 
         </section>
-
 
         <!-- RECURRING TRANSACTIONS -->
         <section class="section-card" id="recurring">
@@ -433,7 +436,6 @@
 
         </section>
 
-
         <!-- MONTHLY REPORT -->
         <section class="section-card" id="reports">
 
@@ -484,7 +486,6 @@
 
         </section>
 
-
         <!-- ANALYTICS -->
         <section class="analytics-section" id="analytics">
 
@@ -516,7 +517,6 @@
             </div>
 
         </section>
-
 
         <!-- ADD TRANSACTION -->
         <section class="section-card" id="add-transaction">
@@ -604,7 +604,6 @@
 
         </section>
 
-
         <!-- TRANSACTION MANAGEMENT -->
         <section class="section-card" id="transactions">
 
@@ -691,7 +690,6 @@
 
     </main>
 
-
     <!-- EDIT TRANSACTION MODAL -->
     <div
         id="edit-transaction-modal"
@@ -724,7 +722,6 @@
 
             </div>
 
-
             <form
                 id="edit-transaction-form"
                 class="edit-transaction-form"
@@ -734,26 +731,13 @@
 
                     <div class="form-group">
                         <label for="edit-description">Description</label>
-                        <input
-                            type="text"
-                            id="edit-description"
-                            maxlength="100"
-                            required
-                        >
+                        <input type="text" id="edit-description" maxlength="100" required>
                     </div>
-
 
                     <div class="form-group">
                         <label for="edit-amount">Amount (KES)</label>
-                        <input
-                            type="number"
-                            id="edit-amount"
-                            min="0.01"
-                            step="0.01"
-                            required
-                        >
+                        <input type="number" id="edit-amount" min="0.01" step="0.01" required>
                     </div>
-
 
                     <div class="form-group">
                         <label for="edit-type">Transaction Type</label>
@@ -762,7 +746,6 @@
                             <option value="income">Income</option>
                         </select>
                     </div>
-
 
                     <div class="form-group">
                         <label for="edit-category">Category</label>
@@ -779,7 +762,6 @@
                         </select>
                     </div>
 
-
                     <div class="form-group">
                         <label for="edit-payment-method">Payment Method</label>
                         <select id="edit-payment-method" required>
@@ -792,16 +774,10 @@
                         </select>
                     </div>
 
-
                     <div class="form-group">
                         <label for="edit-date">Date</label>
-                        <input
-                            type="date"
-                            id="edit-date"
-                            required
-                        >
+                        <input type="date" id="edit-date" required>
                     </div>
-
 
                     <div class="form-group edit-account-group">
                         <label for="edit-account">Account</label>
@@ -811,7 +787,6 @@
                     </div>
 
                 </div>
-
 
                 <div class="edit-transaction-actions">
 
@@ -823,10 +798,7 @@
                         Cancel
                     </button>
 
-                    <button
-                        type="submit"
-                        class="edit-modal-save"
-                    >
+                    <button type="submit" class="edit-modal-save">
                         Save Changes
                     </button>
 
@@ -837,7 +809,6 @@
         </section>
 
     </div>
-
 
     <!-- DATA BACKUP AND RESTORE -->
     <section class="section-card backup-section" id="backup">
@@ -927,7 +898,6 @@
         ></p>
 
     </section>
-
 
     <!-- FOOTER -->
     <footer>

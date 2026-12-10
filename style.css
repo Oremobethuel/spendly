@@ -2549,6 +2549,147 @@ textarea:focus-visible {
 
 
 /* ==========================================
+   SPENDLY AUTHENTICATION
+========================================== */
+
+#spendly-auth {
+    position: relative;
+    margin-bottom: 25px;
+    padding: 25px;
+}
+
+#spendly-auth h2 {
+    color: var(--text);
+    margin-bottom: 8px;
+}
+
+#spendly-auth p {
+    color: var(--muted);
+}
+
+/* Login and signup form layout */
+#spendly-auth-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 16px;
+    margin-top: 20px;
+}
+
+/* Email and password fields */
+#spendly-auth-form input {
+    flex: 1 1 220px;
+    min-width: 0;
+    min-height: 46px;
+}
+
+/* Authentication buttons */
+#spendly-auth-form button {
+    flex: 0 0 auto;
+    min-width: 125px;
+    min-height: 46px;
+    padding: 11px 20px;
+    margin: 0 8px 0 0;
+
+    border: none;
+    border-radius: 8px;
+
+    background: linear-gradient(
+        135deg,
+        #1269a8,
+        #084d80
+    );
+
+    color: #ffffff;
+    font-size: 0.9rem;
+    font-weight: 700;
+
+    box-shadow: 0 4px 12px rgba(18, 105, 168, 0.18);
+
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+#spendly-auth-form button:hover {
+    background: var(--blue-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 7px 16px rgba(18, 105, 168, 0.22);
+}
+
+/* User information and logout */
+#spendly-auth-user {
+    margin-top: 15px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+#spendly-logout-button {
+    min-height: 40px;
+    padding: 9px 18px;
+    margin-top: 12px;
+
+    border: 1px solid #a9cce8;
+    border-radius: 8px;
+
+    background: var(--blue-light);
+    color: var(--blue-dark);
+    font-weight: 700;
+}
+
+#spendly-logout-button:hover {
+    background: #b8daf2;
+}
+
+/* Authentication feedback */
+#spendly-auth-status {
+    margin-top: 14px;
+    padding: 10px 13px;
+
+    border-radius: 8px;
+    background: #edf4fa;
+    border: 1px solid var(--border);
+
+    color: var(--muted);
+    font-size: 0.88rem;
+    overflow-wrap: anywhere;
+}
+
+
+/* ==========================================
+   AUTHENTICATION - MOBILE
+========================================== */
+
+@media (max-width: 600px) {
+
+    #spendly-auth {
+        padding: 18px;
+    }
+
+    #spendly-auth-form {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 13px;
+    }
+
+    #spendly-auth-form input {
+        width: 100%;
+        flex: 1 1 auto;
+    }
+
+    #spendly-auth-form button {
+        width: 100%;
+        margin: 0;
+    }
+
+    #spendly-logout-button {
+        width: 100%;
+    }
+}
+
+
+/* ==========================================
    REDUCED MOTION
 ========================================== */
 
@@ -2561,5 +2702,67 @@ textarea:focus-visible {
         transition-duration: 0.01ms !important;
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
+    }
+}
+/* ==========================================
+   SPENDLY - AUTHENTICATION PANEL FIX
+========================================== */
+
+#spendly-auth {
+    margin-bottom: 25px;
+}
+
+#spendly-auth-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: end;
+}
+
+#spendly-auth-form .form-group {
+    width: 100%;
+    min-width: 0;
+}
+
+#spendly-auth-form input {
+    width: 100%;
+    height: 46px;
+    min-height: 46px;
+    max-height: 46px;
+    padding: 12px;
+}
+
+.spendly-auth-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.spendly-auth-actions button {
+    min-width: 135px;
+    min-height: 44px;
+}
+
+#spendly-auth-status {
+    grid-column: 1 / -1;
+    min-height: 0;
+    margin-top: 4px;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+    #spendly-auth-form {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .spendly-auth-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .spendly-auth-actions button {
+        width: 100%;
     }
 }
