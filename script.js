@@ -1,6 +1,7 @@
-// ==========================================
-// SPENDLY - PERSONAL FINANCE TRACKER
-// ==========================================
+
+ // ==========================================
+ // SPENDLY - PERSONAL FINANCE TRACKER
+ // ==========================================
 
 const STORAGE_KEY = "spendlyTransactions";
 const BUDGET_STORAGE_KEY = "spendlyBudgets";
@@ -142,9 +143,6 @@ function generateId() {
 // 2. TRANSACTION NOTES
 // ==========================================
 
-// Notes are stored separately from transactions.
-// Each note is associated with its transaction ID.
-
 function getStoredTransactionNotes() {
     try {
         const saved = JSON.parse(
@@ -171,8 +169,6 @@ function getTransactionNote(transactionId) {
     const notes = getStoredTransactionNotes();
     const note = notes[transactionId];
 
-    // Current notes are stored as strings.
-    // This also safely supports objects containing a text property.
     if (typeof note === "string") {
         return note;
     }
@@ -651,8 +647,6 @@ function getFilteredTransactions() {
                 transaction.category === selectedCategory;
 
             const accountName = getAccountName(transaction.accountId);
-
-            // Search now includes the separately stored transaction note.
             const transactionNote = getTransactionNote(transaction.id);
 
             const matchesSearch =
@@ -708,9 +702,6 @@ function displayTransactions() {
     visibleTransactions.forEach(transaction => {
         const item = document.createElement("article");
         item.className = "transaction";
-
-        // Give each card its own transaction ID.
-        // The notes module can use this instead of relying on list position.
         item.dataset.transactionId = transaction.id;
 
         const details = document.createElement("div");
@@ -902,7 +893,6 @@ function deleteTransaction(id) {
 
     transactions = transactions.filter(item => item.id !== id);
 
-    // Remove the note belonging to this transaction as well.
     deleteTransactionNote(id);
 
     saveTransactions();
@@ -1218,6 +1208,122 @@ function processDueRecurringTransactions() {
     }
 }
 
+// ------------------------------------------
+// EDIT RECURRING TRANSACTION
+// ------------------------------------------
+
+function editRecurringTransaction(id) {
+    const rule = recurringTransactions.find(item => item.id === id);
+
+    if (!rule) {
+        alert("Recurring rule could not be found.");
+        return;
+    }
+
+    const description = prompt(
+        "Edit recurring description:",
+        rule.description
+    );
+
+    if (description === null) return;
+
+    const amountValue = prompt(
+        "Edit recurring amount (KES):",
+        String(rule.amount)
+    );
+
+    if (amountValue === null) return;
+
+    const type = prompt(
+        "Edit type (income or expense):",
+        rule.type
+    );
+
+    if (type === null) return;
+
+    const category = prompt(
+        `Edit category (${categories.join(", ")}):`,
+        rule.category
+    );
+
+    if (category === null) return;
+
+    const frequency = prompt(
+        "Edit frequency (weekly or monthly):",
+        rule.frequency
+    );
+
+    if (frequency === null) return;
+
+    const nextDueDate = prompt(
+        "Edit next due date (YYYY-MM-DD):",
+        rule.nextDueDate
+    );
+
+    if (nextDueDate === null) return;
+
+    const cleanDescription = description.trim();
+    const amount = Number(amountValue);
+
+    if (!cleanDescription) {
+        alert("Description cannot be empty.");
+        return;
+    }
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+        alert("Enter a valid amount greater than zero.");
+        return;
+    }
+
+    if (!["income", "expense"].includes(type)) {
+        alert("Type must be income or expense.");
+        return;
+    }
+
+    if (!categories.includes(category)) {
+        alert("Choose a valid category.");
+        return;
+    }
+
+    if (!["weekly", "monthly"].includes(frequency)) {
+        alert("Frequency must be weekly or monthly.");
+        return;
+    }
+
+    if (!isValidDate(nextDueDate)) {
+        alert("Enter a valid date in YYYY-MM-DD format.");
+        return;
+    }
+
+    const oldNextDueDate = rule.nextDueDate;
+
+    rule.description = cleanDescription;
+    rule.amount = amount;
+    rule.type = type;
+    rule.category = category;
+    rule.frequency = frequency;
+    rule.nextDueDate = nextDueDate;
+
+    // If the user changes the next due date, use its day
+    // as the new monthly schedule anchor.
+    // Otherwise preserve the existing monthly anchor.
+    if (nextDueDate !== oldNextDueDate || !rule.anchorDay) {
+        rule.anchorDay = Number(nextDueDate.slice(8, 10));
+    }
+
+    saveRecurringTransactions();
+    displayRecurringTransactions();
+
+    console.log(
+        "Spendly: Recurring rule updated.",
+        rule.id
+    );
+}
+
+// ------------------------------------------
+// DELETE RECURRING TRANSACTION
+// ------------------------------------------
+
 function deleteRecurringTransaction(id) {
     if (!confirm(
         "Remove this recurring rule? Already generated transactions will remain."
@@ -1230,6 +1336,10 @@ function deleteRecurringTransaction(id) {
     saveRecurringTransactions();
     displayRecurringTransactions();
 }
+
+// ------------------------------------------
+// DISPLAY RECURRING TRANSACTIONS
+// ------------------------------------------
 
 function displayRecurringTransactions() {
     recurringList.innerHTML = "";
@@ -1263,6 +1373,16 @@ function displayRecurringTransactions() {
 
         details.append(title, meta, amount);
 
+        const actions = document.createElement("div");
+        actions.className = "recurring-actions";
+
+        const editButton = document.createElement("button");
+        editButton.className = "edit-button";
+        editButton.textContent = "Edit";
+        editButton.addEventListener("click", () => {
+            editRecurringTransaction(rule.id);
+        });
+
         const removeButton = document.createElement("button");
         removeButton.className = "remove-recurring";
         removeButton.textContent = "Remove";
@@ -1270,7 +1390,9 @@ function displayRecurringTransactions() {
             deleteRecurringTransaction(rule.id);
         });
 
-        item.append(details, removeButton);
+        actions.append(editButton, removeButton);
+
+        item.append(details, actions);
         recurringList.appendChild(item);
     });
 }

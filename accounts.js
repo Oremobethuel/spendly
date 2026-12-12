@@ -1,5 +1,7 @@
+
 // ==========================================
 // SPENDLY - ACCOUNT MANAGEMENT AND TRANSFERS
+// LOCAL STORAGE + SUPABASE CLOUD SYNC
 // ==========================================
 
 (() => {
@@ -8,6 +10,11 @@
     const STORAGE_KEY = "spendlyAccounts";
     const TRANSACTIONS_KEY = "spendlyTransactions";
     const TRANSFERS_KEY = "spendlyTransfers";
+
+    const ACCOUNT_BACKUP_PREFIX = "spendlyLocalAccountsBackup_";
+    const TRANSFER_BACKUP_PREFIX = "spendlyLocalTransfersBackup_";
+
+    const supabase = window.spendlySupabase;
 
     const accountTypes = {
         "mobile-money": "Mobile Money",
@@ -68,6 +75,11 @@
     let accountStorageAvailable = true;
     let transferStorageAvailable = true;
 
+    let currentUserId = null;
+    let loadedUserId = null;
+    let isApplyingCloudData = false;
+    let cloudSyncQueue = Promise.resolve();
+
     // ------------------------------------------
     // GENERAL HELPERS
     // ------------------------------------------
@@ -80,7 +92,9 @@
             return window.crypto.randomUUID();
         }
 
-        return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+        throw new Error(
+            "Secure ID generation is unavailable. Please use a modern browser."
+        );
     }
 
     function formatMoney(amount) {
@@ -125,7 +139,7 @@
     }
 
     // ------------------------------------------
-    // ACCOUNT STORAGE
+    // LOCAL ACCOUNT STORAGE
     // ------------------------------------------
 
     function loadAccounts() {
@@ -216,7 +230,7 @@
     }
 
     // ------------------------------------------
-    // TRANSFER STORAGE
+    // LOCAL TRANSFER STORAGE
     // ------------------------------------------
 
     function loadTransfers() {
@@ -284,16 +298,451 @@
         }
     }
 
+    // ==========================================
+    // SUPABASE CLOUD SYNCHRONISATION
+    // ==========================================
+
     // ------------------------------------------
+    // CLOUD DATA CONVERSION
+    // ------------------------------------------
+
+    function accountToDatabase(account) {
+        return {
+            id: account.id,
+            user_id: currentUserId,
+            name: account.name,
+            type: account.type,
+            opening_balance: account.openingBalance,
+            created_at: account.createdAt || new Date().toISOString()
+        };
+    }
+
+    function accountFromDatabase(record) {
+        return {
+            id: record.id,
+            name: record.name,
+            type: record.type,
+            openingBalance: Number(record.opening_balance),
+            createdAt: record.created_at
+        };
+    }
+
+    function transferToDatabase(transfer) {
+        return {
+            id: transfer.id,
+            user_id: currentUserId,
+            from_account_id: transfer.fromAccountId,
+            to_account_id: transfer.toAccountId,
+            amount: transfer.amount,
+            transfer_date: transfer.date,
+            description: transfer.description || "",
+            created_at: transfer.createdAt || new Date().toISOString()
+        };
+    }
+
+    function transferFromDatabase(record) {
+        return {
+            id: record.id,
+            fromAccountId: record.from_account_id,
+            toAccountId: record.to_account_id,
+            amount: Number(record.amount),
+            date: record.transfer_date,
+            description: record.description || "",
+            createdAt: record.created_at
+        };
+    }
+
+    // ------------------------------------------
+    // LOCAL SAFETY COPIES
+    // ------------------------------------------
+
+    function preserveLocalData(userId) {
+        const accountBackupKey = ACCOUNT_BACKUP_PREFIX + userId;
+        const transferBackupKey = TRANSFER_BACKUP_PREFIX + userId;
+
+        if (localStorage.getItem(accountBackupKey) === null) {
+            localStorage.setItem(
+                accountBackupKey,
+                JSON.stringify(accounts)
+            );
+        }
+
+        if (localStorage.getItem(transferBackupKey) === null) {
+            localStorage.setItem(
+                transferBackupKey,
+                JSON.stringify(transfers)
+            );
+        }
+    }
+
+    function restoreLocalData(userId) {
+        if (!userId) {
+            return;
+        }
+
+        const accountBackupKey = ACCOUNT_BACKUP_PREFIX + userId;
+        const transferBackupKey = TRANSFER_BACKUP_PREFIX + userId;
+
+        try {
+            const accountBackup = localStorage.getItem(accountBackupKey);
+            const transferBackup = localStorage.getItem(transferBackupKey);
+
+            if (accountBackup !== null) {
+                const parsed = JSON.parse(accountBackup);
+
+                if (Array.isArray(parsed)) {
+                    accounts = parsed;
+                    saveAccounts();
+                }
+
+                localStorage.removeItem(accountBackupKey);
+            }
+
+            if (transferBackup !== null) {
+                const parsed = JSON.parse(transferBackup);
+
+                if (Array.isArray(parsed)) {
+                    transfers = parsed;
+                    saveTransfers();
+                }
+
+                localStorage.removeItem(transferBackupKey);
+            }
+
+        } catch (error) {
+            console.error(
+                "Spendly: Could not restore local account data:",
+                error
+            );
+        }
+
+        renderAccounts();
+        renderTransfers();
+        notifyAccountsUpdated();
+        notifyTransfersUpdated();
+    }
+
+    // ------------------------------------------
+    // SAVE ACCOUNT RECORDS TO CLOUD
+    // ------------------------------------------
+
+    async function saveAccountsToCloud() {
+        if (!supabase || !currentUserId) {
+            return;
+        }
+
+        if (!accountStorageAvailable) {
+            throw new Error("Local account storage is unavailable.");
+        }
+
+        if (accounts.length > 0) {
+            const records = accounts.map(accountToDatabase);
+
+            const { error } = await supabase
+                .from("accounts")
+                .upsert(records, {
+                    onConflict: "id"
+                });
+
+            if (error) {
+                throw error;
+            }
+        }
+
+        const { data: cloudAccounts, error: readError } = await supabase
+            .from("accounts")
+            .select("id")
+            .eq("user_id", currentUserId);
+
+        if (readError) {
+            throw readError;
+        }
+
+        const localIds = new Set(accounts.map(account => account.id));
+
+        for (const cloudAccount of cloudAccounts || []) {
+            if (!localIds.has(cloudAccount.id)) {
+                const { error } = await supabase
+                    .from("accounts")
+                    .delete()
+                    .eq("id", cloudAccount.id)
+                    .eq("user_id", currentUserId);
+
+                if (error) {
+                    throw error;
+                }
+            }
+        }
+    }
+
+    // ------------------------------------------
+    // SAVE TRANSFER RECORDS TO CLOUD
+    // ------------------------------------------
+
+    async function saveTransfersToCloud() {
+        if (!supabase || !currentUserId) {
+            return;
+        }
+
+        if (!transferStorageAvailable) {
+            throw new Error("Local transfer storage is unavailable.");
+        }
+
+        if (transfers.length > 0) {
+            const records = transfers.map(transferToDatabase);
+
+            const { error } = await supabase
+                .from("transfers")
+                .upsert(records, {
+                    onConflict: "id"
+                });
+
+            if (error) {
+                throw error;
+            }
+        }
+
+        const { data: cloudTransfers, error: readError } = await supabase
+            .from("transfers")
+            .select("id")
+            .eq("user_id", currentUserId);
+
+        if (readError) {
+            throw readError;
+        }
+
+        const localIds = new Set(transfers.map(transfer => transfer.id));
+
+        for (const cloudTransfer of cloudTransfers || []) {
+            if (!localIds.has(cloudTransfer.id)) {
+                const { error } = await supabase
+                    .from("transfers")
+                    .delete()
+                    .eq("id", cloudTransfer.id)
+                    .eq("user_id", currentUserId);
+
+                if (error) {
+                    throw error;
+                }
+            }
+        }
+    }
+
+    // ------------------------------------------
+    // QUEUE CLOUD SAVING
+    // ------------------------------------------
+
+    function queueCloudSync() {
+        if (
+            !supabase ||
+            !currentUserId ||
+            isApplyingCloudData
+        ) {
+            return;
+        }
+
+        const userId = currentUserId;
+
+        cloudSyncQueue = cloudSyncQueue
+            .then(async () => {
+                if (currentUserId !== userId) {
+                    return;
+                }
+
+                // Accounts must exist before transfers are saved.
+                await saveAccountsToCloud();
+
+                if (currentUserId !== userId) {
+                    return;
+                }
+
+                await saveTransfersToCloud();
+
+                console.log(
+                    "Spendly Accounts: Accounts and transfers synchronized."
+                );
+            })
+            .catch(error => {
+                console.error(
+                    "Spendly Accounts: Cloud synchronisation failed:",
+                    error
+                );
+
+                showAccountStatus(
+                    "Cloud sync failed. Your local account data is still saved.",
+                    "error"
+                );
+            });
+    }
+
+    // ------------------------------------------
+    // LOAD CLOUD ACCOUNTS AND TRANSFERS
+    // ------------------------------------------
+
+    async function loadCloudData(userId) {
+        if (!supabase || !userId) {
+            return;
+        }
+
+        const { data: cloudAccounts, error: accountError } = await supabase
+            .from("accounts")
+            .select("*")
+            .eq("user_id", userId);
+
+        if (accountError) {
+            throw accountError;
+        }
+
+        const { data: cloudTransfers, error: transferError } = await supabase
+            .from("transfers")
+            .select("*")
+            .eq("user_id", userId);
+
+        if (transferError) {
+            throw transferError;
+        }
+
+        const accountRecords = cloudAccounts || [];
+        const transferRecords = cloudTransfers || [];
+
+        // If the cloud has no accounts, preserve existing local
+        // accounts by migrating them instead of replacing them.
+        if (accountRecords.length === 0 && accounts.length > 0) {
+            console.log(
+                "Spendly Accounts: Migrating existing local accounts to cloud."
+            );
+
+            await saveAccountsToCloud();
+        } else {
+            accounts = accountRecords.map(accountFromDatabase);
+            saveAccounts();
+        }
+
+        // If the cloud has no transfers, migrate local transfers.
+        if (transferRecords.length === 0 && transfers.length > 0) {
+            console.log(
+                "Spendly Accounts: Migrating existing local transfers to cloud."
+            );
+
+            await saveTransfersToCloud();
+        } else {
+            transfers = transferRecords.map(transferFromDatabase);
+            saveTransfers();
+        }
+
+        renderAccounts();
+        renderTransfers();
+
+        notifyAccountsUpdated();
+        notifyTransfersUpdated();
+
+        console.log(
+            "Spendly Accounts: Cloud data loaded.",
+            {
+                accounts: accounts.length,
+                transfers: transfers.length
+            }
+        );
+    }
+
+    // ------------------------------------------
+    // AUTHENTICATION HANDLING
+    // ------------------------------------------
+
+    async function handleAuthentication(session) {
+        const user = session && session.user
+            ? session.user
+            : null;
+
+        if (!user) {
+            if (currentUserId) {
+                restoreLocalData(currentUserId);
+            }
+
+            currentUserId = null;
+            loadedUserId = null;
+            return;
+        }
+
+        if (loadedUserId === user.id) {
+            return;
+        }
+
+        if (currentUserId && currentUserId !== user.id) {
+            restoreLocalData(currentUserId);
+        }
+
+        currentUserId = user.id;
+
+        try {
+            preserveLocalData(user.id);
+
+            await loadCloudData(user.id);
+
+            if (currentUserId === user.id) {
+                loadedUserId = user.id;
+
+                console.log(
+                    "Spendly Accounts: Signed in and synchronized.",
+                    user.id
+                );
+            }
+
+        } catch (error) {
+            console.error(
+                "Spendly Accounts: Could not load cloud data:",
+                error
+            );
+
+            showAccountStatus(
+                "Cloud account data could not be loaded. Your local data has been preserved.",
+                "error"
+            );
+        }
+    }
+
+    window.addEventListener("spendly:auth-changed", event => {
+        const session = event.detail
+            ? event.detail.session
+            : null;
+
+        handleAuthentication(session);
+    });
+
+    async function initializeCloudSync() {
+        if (!supabase) {
+            console.warn(
+                "Spendly Accounts: Supabase unavailable. Using local storage."
+            );
+            return;
+        }
+
+        try {
+            const { data, error } = await supabase.auth.getSession();
+
+            if (error) {
+                throw error;
+            }
+
+            await handleAuthentication(data.session);
+
+        } catch (error) {
+            console.error(
+                "Spendly Accounts: Authentication initialisation failed:",
+                error
+            );
+        }
+    }
+
+    // ==========================================
     // ACCOUNT BALANCE CALCULATION
-    // ------------------------------------------
+    // ==========================================
 
     function calculateAccountBalance(account) {
         const transactions = loadTransactions();
 
         let balance = account.openingBalance;
 
-        // Add income and subtract expenses.
         transactions.forEach(transaction => {
             if (transaction.accountId !== account.id) {
                 return;
@@ -312,13 +761,11 @@
             }
         });
 
-        // Subtract money transferred out.
         transfers.forEach(transfer => {
             if (transfer.fromAccountId === account.id) {
                 balance -= transfer.amount;
             }
 
-            // Add money transferred in.
             if (transfer.toAccountId === account.id) {
                 balance += transfer.amount;
             }
@@ -327,9 +774,9 @@
         return balance;
     }
 
-    // ------------------------------------------
+    // ==========================================
     // ACCOUNT RENDERING
-    // ------------------------------------------
+    // ==========================================
 
     function renderAccounts() {
         accountsList.innerHTML = "";
@@ -405,9 +852,9 @@
         renderTransferAccountOptions();
     }
 
-    // ------------------------------------------
+    // ==========================================
     // TRANSFER ACCOUNT OPTIONS
-    // ------------------------------------------
+    // ==========================================
 
     function renderTransferAccountOptions() {
         const previousFrom = transferFromInput.value;
@@ -458,9 +905,9 @@
         }
     }
 
-    // ------------------------------------------
+    // ==========================================
     // ACCOUNT FORM RESET
-    // ------------------------------------------
+    // ==========================================
 
     function resetAccountForm() {
         accountForm.reset();
@@ -471,9 +918,9 @@
         }
     }
 
-    // ------------------------------------------
+    // ==========================================
     // ACCOUNT CREATION AND EDITING
-    // ------------------------------------------
+    // ==========================================
 
     accountForm.addEventListener("submit", event => {
         event.preventDefault();
@@ -556,11 +1003,12 @@
         renderAccounts();
         renderTransfers();
         notifyAccountsUpdated();
+        queueCloudSync();
     });
 
-    // ------------------------------------------
+    // ==========================================
     // EDIT ACCOUNT
-    // ------------------------------------------
+    // ==========================================
 
     function editAccount(accountId) {
         const account = accounts.find(item => item.id === accountId);
@@ -585,9 +1033,9 @@
         showAccountStatus(`Editing ${account.name}.`);
     }
 
-    // ------------------------------------------
+    // ==========================================
     // DELETE ACCOUNT
-    // ------------------------------------------
+    // ==========================================
 
     function deleteAccount(accountId) {
         const account = accounts.find(item => item.id === accountId);
@@ -650,13 +1098,10 @@
         renderAccounts();
         renderTransfers();
         notifyAccountsUpdated();
+        queueCloudSync();
 
         showAccountStatus("Account deleted successfully.");
     }
-
-    // ------------------------------------------
-    // ACCOUNT BUTTON EVENTS
-    // ------------------------------------------
 
     accountsList.addEventListener("click", event => {
         const button = event.target.closest("button[data-action]");
@@ -786,6 +1231,7 @@
         renderTransfers();
 
         notifyTransfersUpdated();
+        queueCloudSync();
 
         showTransferStatus(
             `Successfully transferred KES ${formatMoney(amount)} from ${fromAccount.name} to ${toAccount.name}.`
@@ -900,13 +1346,10 @@
         renderTransfers();
 
         notifyTransfersUpdated();
+        queueCloudSync();
 
         showTransferStatus("Transfer deleted and account balances updated.");
     }
-
-    // ------------------------------------------
-    // TRANSFER HISTORY BUTTON EVENTS
-    // ------------------------------------------
 
     transfersList.addEventListener("click", event => {
         const button = event.target.closest("button[data-action]");
@@ -953,5 +1396,9 @@
     transferDateInput.value = getTodayDate();
 
     notifyAccountsUpdated();
+
+    initializeCloudSync();
+
+    console.log("Spendly Account Management module loaded.");
 
 })();

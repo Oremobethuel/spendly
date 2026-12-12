@@ -1,3 +1,4 @@
+
 // ==========================================
 // SPENDLY - SUPABASE CLIENT
 // ==========================================
@@ -29,6 +30,8 @@
 
         const scripts = [
             "supabase-data.js",
+            "budgets-cloud.js",
+            "recurring-cloud.js",
             "transactions-cloud.js",
             "cloud-test.js"
         ];

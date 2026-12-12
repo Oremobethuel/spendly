@@ -6,10 +6,6 @@
 (() => {
     "use strict";
 
-    // --------------------------------------
-    // 1. CHECK SUPABASE CLIENT
-    // --------------------------------------
-
     const supabase = window.spendlySupabase;
 
     if (!supabase) {
@@ -19,10 +15,6 @@
         return;
     }
 
-    // --------------------------------------
-    // 2. CREATE AUTHENTICATION INTERFACE
-    // --------------------------------------
-
     const main = document.querySelector("main");
 
     if (!main) {
@@ -31,6 +23,10 @@
         );
         return;
     }
+
+    // ==========================================
+    // 1. CREATE AUTHENTICATION INTERFACE
+    // ==========================================
 
     const authSection = document.createElement("section");
 
@@ -46,7 +42,6 @@
         </div>
 
         <div id="spendly-auth-form-area">
-
             <form id="spendly-auth-form">
 
                 <div class="form-group">
@@ -79,7 +74,6 @@
                 </div>
 
                 <div class="spendly-auth-actions">
-
                     <button
                         type="submit"
                         class="primary-button"
@@ -95,15 +89,12 @@
                     >
                         Create Account
                     </button>
-
                 </div>
 
             </form>
-
         </div>
 
         <div id="spendly-auth-user" hidden>
-
             <p>You are signed in as:</p>
 
             <h3 id="spendly-auth-user-email"></h3>
@@ -115,7 +106,6 @@
             >
                 Sign Out
             </button>
-
         </div>
 
         <p
@@ -134,9 +124,9 @@
         main.prepend(authSection);
     }
 
-    // --------------------------------------
-    // 3. ELEMENT REFERENCES
-    // --------------------------------------
+    // ==========================================
+    // 2. ELEMENT REFERENCES
+    // ==========================================
 
     const authForm = document.getElementById(
         "spendly-auth-form"
@@ -178,9 +168,9 @@
         "spendly-auth-status"
     );
 
-    // --------------------------------------
-    // 4. AUTHENTICATION STATUS
-    // --------------------------------------
+    // ==========================================
+    // 3. AUTHENTICATION STATUS
+    // ==========================================
 
     function showStatus(message, isError = false) {
         statusMessage.textContent = message;
@@ -211,7 +201,8 @@
             formArea.hidden = true;
             userArea.hidden = false;
 
-            userEmail.textContent = user.email || "Signed-in user";
+            userEmail.textContent =
+                user.email || "Signed-in user";
 
             showStatus("Your Spendly account is active.");
         } else {
@@ -222,9 +213,9 @@
         }
     }
 
-    // --------------------------------------
-    // 5. LOG IN
-    // --------------------------------------
+    // ==========================================
+    // 4. LOG IN
+    // ==========================================
 
     authForm.addEventListener("submit", async (event) => {
         event.preventDefault();
@@ -236,7 +227,7 @@
         showStatus("Signing in...");
 
         try {
-            const { data, error } =
+            const { error } =
                 await supabase.auth.signInWithPassword({
                     email,
                     password
@@ -246,11 +237,9 @@
                 throw error;
             }
 
-            updateInterface(data.session);
+            passwordInput.value = "";
 
             showStatus("Successfully signed in!");
-
-            passwordInput.value = "";
 
         } catch (error) {
             console.error("Spendly Login Error:", error);
@@ -262,9 +251,9 @@
         }
     });
 
-    // --------------------------------------
-    // 6. CREATE ACCOUNT
-    // --------------------------------------
+    // ==========================================
+    // 5. CREATE ACCOUNT
+    // ==========================================
 
     signupButton.addEventListener("click", async () => {
         const email = emailInput.value.trim();
@@ -303,11 +292,7 @@
             passwordInput.value = "";
 
             if (data.session) {
-                updateInterface(data.session);
-
-                showStatus(
-                    "Account created successfully!"
-                );
+                showStatus("Account created successfully!");
             } else {
                 showStatus(
                     "Account created! Check your email for the confirmation link before logging in."
@@ -324,9 +309,9 @@
         }
     });
 
-    // --------------------------------------
-    // 7. SIGN OUT
-    // --------------------------------------
+    // ==========================================
+    // 6. SIGN OUT
+    // ==========================================
 
     logoutButton.addEventListener("click", async () => {
         setLoading(true);
@@ -338,8 +323,6 @@
             if (error) {
                 throw error;
             }
-
-            updateInterface(null);
 
             showStatus("You have signed out successfully.");
 
@@ -353,9 +336,9 @@
         }
     });
 
-    // --------------------------------------
-    // 8. CHECK EXISTING SESSION
-    // --------------------------------------
+    // ==========================================
+    // 7. CHECK EXISTING SESSION
+    // ==========================================
 
     async function initializeAuth() {
         try {
@@ -381,19 +364,34 @@
         }
     }
 
-    // --------------------------------------
-    // 9. LISTEN FOR AUTH CHANGES
-    // --------------------------------------
+    // ==========================================
+    // 8. LISTEN FOR AUTH CHANGES
+    // ==========================================
 
     supabase.auth.onAuthStateChange(
         (event, session) => {
             updateInterface(session);
+
+            window.dispatchEvent(
+                new CustomEvent("spendly:auth-changed", {
+                    detail: {
+                        event,
+                        session,
+                        user: session?.user || null
+                    }
+                })
+            );
+
+            console.log(
+                "Spendly Auth: Authentication state changed:",
+                event
+            );
         }
     );
 
-    // --------------------------------------
-    // 10. INITIALIZE
-    // --------------------------------------
+    // ==========================================
+    // 9. INITIALIZE
+    // ==========================================
 
     initializeAuth();
 

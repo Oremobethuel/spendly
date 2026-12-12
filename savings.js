@@ -1,14 +1,22 @@
 
-// ==========================================
-// SPENDLY - SAVINGS GOALS MODULE
-// ==========================================
+ // ==========================================
+ // SPENDLY - SAVINGS GOALS MODULE
+ // ==========================================
 
 (() => {
     "use strict";
 
     const STORAGE_KEY = "spendlySavingsGoals";
+    const BACKUP_PREFIX = "spendlyLocalSavingsGoalsBackup_";
+
+    const supabase = window.spendlySupabase;
 
     let savingsGoals = [];
+    let currentUserId = null;
+    let isApplyingCloudData = false;
+    let isSyncing = false;
+    let syncAgain = false;
+    let syncTimer = null;
 
     // ==========================================
     // 1. DOM ELEMENTS
@@ -19,6 +27,11 @@
     const targetInput = document.getElementById("goal-target");
     const dateInput = document.getElementById("goal-date");
     const list = document.getElementById("savings-goals-list");
+
+    if (!form || !nameInput || !targetInput || !dateInput || !list) {
+        console.error("Spendly Savings: Required elements not found.");
+        return;
+    }
 
     // ==========================================
     // 2. LOAD AND SAVE
@@ -36,13 +49,17 @@
                         goal &&
                         typeof goal.id === "string" &&
                         typeof goal.name === "string" &&
-                        Number.isFinite(goal.target) &&
-                        goal.target > 0 &&
-                        Number.isFinite(goal.saved) &&
-                        goal.saved >= 0 &&
+                        Number.isFinite(Number(goal.target)) &&
+                        Number(goal.target) > 0 &&
+                        Number.isFinite(Number(goal.saved)) &&
+                        Number(goal.saved) >= 0 &&
                         typeof goal.targetDate === "string"
                     );
-                })
+                }).map(goal => ({
+                    ...goal,
+                    target: Number(goal.target),
+                    saved: Number(goal.saved)
+                }))
                 : [];
         } catch (error) {
             console.error("Could not load savings goals:", error);
@@ -55,6 +72,10 @@
             STORAGE_KEY,
             JSON.stringify(savingsGoals)
         );
+
+        if (!isApplyingCloudData) {
+            scheduleCloudSync();
+        }
     }
 
     // ==========================================
@@ -95,8 +116,280 @@
         );
     }
 
+    function refreshDisplay() {
+        displayGoals();
+    }
+
     // ==========================================
-    // 4. CREATE A SAVINGS GOAL
+    // 4. CLOUD DATA MAPPING
+    // ==========================================
+
+    function toDatabaseRow(goal, userId) {
+        return {
+            id: goal.id,
+            user_id: userId,
+            name: goal.name,
+            target: Number(goal.target),
+            saved: Number(goal.saved),
+            target_date: goal.targetDate,
+            created_at: goal.createdAt || new Date().toISOString()
+        };
+    }
+
+    function fromDatabaseRow(row) {
+        return {
+            id: row.id,
+            name: row.name,
+            target: Number(row.target),
+            saved: Number(row.saved),
+            targetDate: row.target_date,
+            createdAt: row.created_at
+        };
+    }
+
+    // ==========================================
+    // 5. LOCAL BACKUP
+    // ==========================================
+
+    function backupLocalGoals(userId) {
+        const key = BACKUP_PREFIX + userId;
+
+        if (!localStorage.getItem(key)) {
+            localStorage.setItem(
+                key,
+                JSON.stringify(savingsGoals)
+            );
+        }
+    }
+
+    function restoreLocalGoals(userId) {
+        const backup = localStorage.getItem(
+            BACKUP_PREFIX + userId
+        );
+
+        if (!backup) return;
+
+        try {
+            const parsed = JSON.parse(backup);
+
+            if (Array.isArray(parsed)) {
+                savingsGoals = parsed;
+                saveGoals();
+                refreshDisplay();
+            }
+        } catch (error) {
+            console.error(
+                "Spendly Savings: Local restore failed.",
+                error
+            );
+        }
+    }
+
+    // ==========================================
+    // 6. LOAD CLOUD SAVINGS GOALS
+    // ==========================================
+
+    async function loadCloudGoals(userId) {
+        const { data, error } = await supabase
+            .from("savings_goals")
+            .select("*")
+            .eq("user_id", userId);
+
+        if (error) throw error;
+
+        const cloudRows = data || [];
+
+        isApplyingCloudData = true;
+
+        try {
+            if (cloudRows.length > 0) {
+                savingsGoals = cloudRows.map(fromDatabaseRow);
+
+                localStorage.setItem(
+                    STORAGE_KEY,
+                    JSON.stringify(savingsGoals)
+                );
+
+                console.log(
+                    "Spendly Savings Cloud: Loaded cloud goals.",
+                    cloudRows.length
+                );
+            } else if (savingsGoals.length > 0) {
+                await uploadGoals(userId);
+
+                console.log(
+                    "Spendly Savings Cloud: Uploaded existing local goals.",
+                    savingsGoals.length
+                );
+            }
+
+            refreshDisplay();
+        } finally {
+            isApplyingCloudData = false;
+        }
+    }
+
+    // ==========================================
+    // 7. UPLOAD AND SYNCHRONIZE GOALS
+    // ==========================================
+
+    async function uploadGoals(userId) {
+        const { data, error } = await supabase
+            .from("savings_goals")
+            .select("id")
+            .eq("user_id", userId);
+
+        if (error) throw error;
+
+        const cloudRows = data || [];
+
+        const localIds = new Set(
+            savingsGoals.map(goal => goal.id)
+        );
+
+        // Insert or update every local goal.
+        for (const goal of savingsGoals) {
+            const row = toDatabaseRow(goal, userId);
+
+            const { error: upsertError } = await supabase
+                .from("savings_goals")
+                .upsert(row, {
+                    onConflict: "id"
+                });
+
+            if (upsertError) throw upsertError;
+        }
+
+        // Remove cloud goals deleted locally.
+        for (const row of cloudRows) {
+            if (!localIds.has(row.id)) {
+                const { error: deleteError } = await supabase
+                    .from("savings_goals")
+                    .delete()
+                    .eq("id", row.id)
+                    .eq("user_id", userId);
+
+                if (deleteError) throw deleteError;
+            }
+        }
+    }
+
+    async function syncGoals() {
+        if (!currentUserId || isApplyingCloudData) return;
+
+        if (isSyncing) {
+            syncAgain = true;
+            return;
+        }
+
+        isSyncing = true;
+
+        try {
+            await uploadGoals(currentUserId);
+
+            console.log(
+                "Spendly Savings Cloud: Goals synchronized."
+            );
+        } catch (error) {
+            console.error(
+                "Spendly Savings Cloud: Synchronization failed.",
+                error
+            );
+        } finally {
+            isSyncing = false;
+
+            if (syncAgain) {
+                syncAgain = false;
+                scheduleCloudSync();
+            }
+        }
+    }
+
+    function scheduleCloudSync() {
+        if (!currentUserId || isApplyingCloudData) return;
+
+        clearTimeout(syncTimer);
+
+        syncTimer = setTimeout(syncGoals, 500);
+    }
+
+    // ==========================================
+    // 8. AUTHENTICATION
+    // ==========================================
+
+    async function handleSignIn(user) {
+        if (!user || !user.id || currentUserId === user.id) {
+            return;
+        }
+
+        if (currentUserId && currentUserId !== user.id) {
+            restoreLocalGoals(currentUserId);
+        }
+
+        currentUserId = user.id;
+
+        backupLocalGoals(user.id);
+
+        try {
+            await loadCloudGoals(user.id);
+
+            console.log(
+                "Spendly Savings Cloud: Signed in and synchronized.",
+                user.id
+            );
+        } catch (error) {
+            console.error(
+                "Spendly Savings Cloud: Initial load failed.",
+                error
+            );
+        }
+    }
+
+    function handleSignOut() {
+        const previousUserId = currentUserId;
+
+        currentUserId = null;
+
+        clearTimeout(syncTimer);
+
+        if (previousUserId) {
+            restoreLocalGoals(previousUserId);
+        }
+    }
+
+    async function initializeCloudSync() {
+        if (!supabase) {
+            console.warn(
+                "Spendly Savings: Supabase unavailable. Using local storage."
+            );
+            return;
+        }
+
+        const { data, error } = await supabase.auth.getSession();
+
+        if (error) {
+            console.error(
+                "Spendly Savings Cloud: Session check failed.",
+                error
+            );
+            return;
+        }
+
+        if (data.session && data.session.user) {
+            await handleSignIn(data.session.user);
+        }
+
+        supabase.auth.onAuthStateChange((event, session) => {
+            if (session && session.user) {
+                handleSignIn(session.user);
+            } else if (event === "SIGNED_OUT") {
+                handleSignOut();
+            }
+        });
+    }
+
+    // ==========================================
+    // 9. CREATE A SAVINGS GOAL
     // ==========================================
 
     form.addEventListener("submit", function (event) {
@@ -137,7 +430,7 @@
     });
 
     // ==========================================
-    // 5. ADD CONTRIBUTION
+    // 10. ADD CONTRIBUTION
     // ==========================================
 
     function addContribution(id) {
@@ -176,7 +469,7 @@
     }
 
     // ==========================================
-    // 6. EDIT A SAVINGS GOAL
+    // 11. EDIT A SAVINGS GOAL
     // ==========================================
 
     function editGoal(id) {
@@ -233,7 +526,7 @@
     }
 
     // ==========================================
-    // 7. DELETE A SAVINGS GOAL
+    // 12. DELETE A SAVINGS GOAL
     // ==========================================
 
     function deleteGoal(id) {
@@ -252,7 +545,7 @@
     }
 
     // ==========================================
-    // 8. DISPLAY SAVINGS GOALS
+    // 13. DISPLAY SAVINGS GOALS
     // ==========================================
 
     function displayGoals() {
@@ -387,10 +680,23 @@
     }
 
     // ==========================================
-    // 9. INITIALIZE
+    // 14. INITIALIZE
     // ==========================================
 
     loadGoals();
     displayGoals();
+    initializeCloudSync();
+
+    window.spendlySavingsCloud = {
+        sync: syncGoals,
+
+        reload: async function () {
+            if (currentUserId) {
+                await loadCloudGoals(currentUserId);
+            }
+        }
+    };
+
+    console.log("Spendly Savings Goals module loaded.");
 
 })();
