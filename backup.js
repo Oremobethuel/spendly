@@ -1,9 +1,14 @@
+
 // ==========================================
-// SPENDLY - DATA BACKUP AND RESTORE MODULE
+// SPENDLY - CLOUD BACKUP AND RESTORE MODULE
 // ==========================================
 
 (() => {
     "use strict";
+
+    // --------------------------------------
+    // 1. CONFIGURATION
+    // --------------------------------------
 
     const STORAGE_KEYS = {
         transactions: "spendlyTransactions",
@@ -17,27 +22,18 @@
 
     const BACKUP_FORMAT = "spendly-backup";
     const BACKUP_VERSION = 1;
+    const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
     const categories = [
-        "Food", "Transport", "Education", "Shopping",
-        "Entertainment", "Bills", "Salary", "Business", "Other"
-    ];
-
-    const paymentMethods = [
-        "M-Pesa",
-        "Cash",
-        "Bank",
-        "Card",
-        "Other",
-        "Not specified"
-    ];
-
-    const accountTypes = [
-        "mobile-money",
-        "cash",
-        "bank",
-        "savings",
-        "other"
+        "Food",
+        "Transport",
+        "Education",
+        "Shopping",
+        "Entertainment",
+        "Bills",
+        "Salary",
+        "Business",
+        "Other"
     ];
 
     const exportButton = document.getElementById("backup-export-button");
@@ -47,103 +43,41 @@
     const status = document.getElementById("backup-status");
 
     let selectedBackup = null;
+    let isRestoring = false;
+
+    // --------------------------------------
+    // 2. BASIC HELPERS
+    // --------------------------------------
 
     function setStatus(message, type = "") {
+        if (!status) return;
+
         status.textContent = message;
         status.className = `backup-status ${type}`.trim();
     }
 
-    // ==========================================
-    // READ STORED DATA
-    // ==========================================
-
-    function readStoredData() {
-        return {
-            transactions: JSON.parse(
-                localStorage.getItem(STORAGE_KEYS.transactions) || "[]"
-            ),
-
-            budgets: JSON.parse(
-                localStorage.getItem(STORAGE_KEYS.budgets) || "{}"
-            ),
-
-            recurring: JSON.parse(
-                localStorage.getItem(STORAGE_KEYS.recurring) || "[]"
-            ),
-
-            savingsGoals: JSON.parse(
-                localStorage.getItem(STORAGE_KEYS.savingsGoals) || "[]"
-            ),
-
-            accounts: JSON.parse(
-                localStorage.getItem(STORAGE_KEYS.accounts) || "[]"
-            ),
-
-            transfers: JSON.parse(
-                localStorage.getItem(STORAGE_KEYS.transfers) || "[]"
-            ),
-
-            transactionNotes: JSON.parse(
-                localStorage.getItem(STORAGE_KEYS.transactionNotes) || "{}"
-            )
-        };
-    }
-
-    // ==========================================
-    // CREATE BACKUP
-    // ==========================================
-
-    function createBackup() {
-        const data = readStoredData();
-
-        return {
-            app: BACKUP_FORMAT,
-            version: BACKUP_VERSION,
-            exportedAt: new Date().toISOString(),
-            data
-        };
-    }
-
-    // ==========================================
-    // DOWNLOAD BACKUP
-    // ==========================================
-
-    function downloadBackup() {
-        try {
-            const backup = createBackup();
-            const json = JSON.stringify(backup, null, 2);
-
-            const blob = new Blob([json], {
-                type: "application/json;charset=utf-8"
-            });
-
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement("a");
-
-            link.href = url;
-            link.download = `spendly-backup-${new Date().toISOString().slice(0, 10)}.json`;
-
-            document.body.appendChild(link);
-            link.click();
-            link.remove();
-
-            window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-
-            setStatus("Backup downloaded successfully.", "success");
-
-        } catch (error) {
-            console.error("Backup export failed:", error);
-
-            setStatus(
-                "Could not create the backup. Check browser storage and try again.",
-                "error"
-            );
+    function showPreviewMessage(message) {
+        if (preview) {
+            preview.textContent = message;
         }
     }
 
-    // ==========================================
-    // DATE VALIDATION
-    // ==========================================
+    function setRestoreEnabled(enabled) {
+        if (restoreButton) {
+            restoreButton.disabled = !enabled || isRestoring;
+        }
+    }
+
+    function isPlainObject(value) {
+        return value !== null &&
+            typeof value === "object" &&
+            !Array.isArray(value);
+    }
+
+    function isValidUUID(value) {
+        return typeof value === "string" &&
+            /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+    }
 
     function isValidDate(value) {
         if (
@@ -161,14 +95,139 @@
             date.getDate() === day;
     }
 
-    // ==========================================
-    // VALIDATE BACKUP
-    // ==========================================
+    function validAmount(value, allowZero = false) {
+        return Number.isFinite(value) &&
+            (allowZero ? value >= 0 : value > 0);
+    }
+
+    function parseStoredValue(key, fallback) {
+        const raw = localStorage.getItem(key);
+
+        if (raw === null) {
+            return fallback;
+        }
+
+        return JSON.parse(raw);
+    }
+
+    // --------------------------------------
+    // 3. READ LOCAL DATA
+    // --------------------------------------
+
+    function readStoredData() {
+        return {
+            transactions: parseStoredValue(
+                STORAGE_KEYS.transactions,
+                []
+            ),
+
+            budgets: parseStoredValue(
+                STORAGE_KEYS.budgets,
+                {}
+            ),
+
+            recurring: parseStoredValue(
+                STORAGE_KEYS.recurring,
+                []
+            ),
+
+            savingsGoals: parseStoredValue(
+                STORAGE_KEYS.savingsGoals,
+                []
+            ),
+
+            accounts: parseStoredValue(
+                STORAGE_KEYS.accounts,
+                []
+            ),
+
+            transfers: parseStoredValue(
+                STORAGE_KEYS.transfers,
+                []
+            ),
+
+            transactionNotes: parseStoredValue(
+                STORAGE_KEYS.transactionNotes,
+                {}
+            )
+        };
+    }
+
+    // --------------------------------------
+    // 4. CREATE BACKUP
+    // --------------------------------------
+
+    function createBackup() {
+        return {
+            app: BACKUP_FORMAT,
+            version: BACKUP_VERSION,
+            exportedAt: new Date().toISOString(),
+            data: readStoredData()
+        };
+    }
+
+    function downloadBackup() {
+        try {
+            const backup = createBackup();
+
+            const validation = validateBackup(backup);
+
+            if (!validation.valid) {
+                console.error("Backup export validation:", validation.errors);
+
+                setStatus(
+                    "Backup could not be created because stored data failed validation.",
+                    "error"
+                );
+
+                return;
+            }
+
+            const json = JSON.stringify(backup, null, 2);
+
+            const blob = new Blob([json], {
+                type: "application/json;charset=utf-8"
+            });
+
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+
+            link.href = url;
+
+            link.download =
+                `spendly-backup-${new Date().toISOString().slice(0, 10)}.json`;
+
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+
+            window.setTimeout(() => {
+                URL.revokeObjectURL(url);
+            }, 1000);
+
+            setStatus(
+                "Complete Spendly backup downloaded successfully.",
+                "success"
+            );
+
+        } catch (error) {
+            console.error("Backup export failed:", error);
+
+            setStatus(
+                "Could not create the backup. Check browser storage and try again.",
+                "error"
+            );
+        }
+    }
+
+    // --------------------------------------
+    // 5. VALIDATE BACKUP STRUCTURE
+    // --------------------------------------
 
     function validateBackup(backup) {
         const errors = [];
 
-        if (!backup || typeof backup !== "object" || Array.isArray(backup)) {
+        if (!isPlainObject(backup)) {
             return {
                 valid: false,
                 errors: ["The selected file is not a valid JSON object."]
@@ -185,199 +244,122 @@
             );
         }
 
-        if (
-            !backup.data ||
-            typeof backup.data !== "object" ||
-            Array.isArray(backup.data)
-        ) {
+        if (!isPlainObject(backup.data)) {
             errors.push("The backup is missing its data section.");
-            return { valid: false, errors };
+
+            return {
+                valid: false,
+                errors
+            };
         }
 
-        const {
-            transactions,
-            budgets,
-            recurring
-        } = backup.data;
+        const data = backup.data;
 
-        // Older backups may not contain these fields.
-        const savingsGoals = backup.data.savingsGoals === undefined
-            ? []
-            : backup.data.savingsGoals;
+        const requiredArrays = [
+            "transactions",
+            "recurring",
+            "savingsGoals",
+            "accounts",
+            "transfers"
+        ];
 
-        const accounts = backup.data.accounts === undefined
-            ? []
-            : backup.data.accounts;
+        requiredArrays.forEach(key => {
+            if (!Array.isArray(data[key])) {
+                errors.push(`${key} must be an array.`);
+            }
+        });
 
-        const transfers = backup.data.transfers === undefined
-            ? []
-            : backup.data.transfers;
-
-        const transactionNotes = backup.data.transactionNotes === undefined
-            ? {}
-            : backup.data.transactionNotes;
-
-        if (!Array.isArray(transactions)) {
-            errors.push("Transactions must be an array.");
-        }
-
-        if (!budgets || typeof budgets !== "object" || Array.isArray(budgets)) {
+        if (!isPlainObject(data.budgets)) {
             errors.push("Budgets must be an object.");
         }
 
-        if (!Array.isArray(recurring)) {
-            errors.push("Recurring rules must be an array.");
-        }
-
-        if (!Array.isArray(savingsGoals)) {
-            errors.push("Savings goals must be an array.");
-        }
-
-        if (!Array.isArray(accounts)) {
-            errors.push("Accounts must be an array.");
-        }
-
-        if (!Array.isArray(transfers)) {
-            errors.push("Transfers must be an array.");
-        }
-
-        if (
-            !transactionNotes ||
-            typeof transactionNotes !== "object" ||
-            Array.isArray(transactionNotes)
-        ) {
+        if (!isPlainObject(data.transactionNotes)) {
             errors.push("Transaction notes must be an object.");
         }
 
         if (errors.length) {
-            return { valid: false, errors };
+            return {
+                valid: false,
+                errors
+            };
         }
 
-        // ==========================================
-        // VALIDATE TRANSACTIONS
-        // ==========================================
+        // ----------------------------------
+        // 5A. ACCOUNTS
+        // ----------------------------------
 
-        const transactionIds = new Set();
+        const accountIds = new Set();
 
-        transactions.forEach((item, index) => {
-            const label = `Transaction ${index + 1}`;
+        data.accounts.forEach((account, index) => {
+            const label = `Account ${index + 1}`;
 
-            if (!item || typeof item !== "object" || Array.isArray(item)) {
+            if (!isPlainObject(account)) {
                 errors.push(`${label} is not a valid object.`);
                 return;
             }
 
-            if (typeof item.id !== "string" || !item.id.trim()) {
-                errors.push(`${label} is missing a valid ID.`);
-            } else if (transactionIds.has(item.id)) {
+            if (!isValidUUID(account.id)) {
+                errors.push(`${label} has an invalid ID.`);
+            } else if (accountIds.has(account.id)) {
                 errors.push(`${label} has a duplicate ID.`);
             } else {
-                transactionIds.add(item.id);
-            }
-
-            if (typeof item.description !== "string" || !item.description.trim()) {
-                errors.push(`${label} has an invalid description.`);
-            }
-
-            if (!Number.isFinite(item.amount) || item.amount <= 0) {
-                errors.push(`${label} has an invalid amount.`);
-            }
-
-            if (!["income", "expense"].includes(item.type)) {
-                errors.push(`${label} has an invalid type.`);
-            }
-
-            if (!categories.includes(item.category)) {
-                errors.push(`${label} has an invalid category.`);
-            }
-
-            if (!isValidDate(item.date)) {
-                errors.push(`${label} has an invalid date.`);
+                accountIds.add(account.id);
             }
 
             if (
-                item.paymentMethod !== undefined &&
-                !paymentMethods.includes(item.paymentMethod)
+                typeof account.name !== "string" ||
+                !account.name.trim()
             ) {
-                errors.push(`${label} has an invalid payment method.`);
+                errors.push(`${label} has an invalid name.`);
             }
 
-            if (
-                item.recurringId !== undefined &&
-                (typeof item.recurringId !== "string" || !item.recurringId.trim())
-            ) {
-                errors.push(`${label} has an invalid recurring rule reference.`);
+            const allowedTypes = [
+                "mobile-money",
+                "cash",
+                "bank",
+                "savings",
+                "other"
+            ];
+
+            if (!allowedTypes.includes(account.type)) {
+                errors.push(`${label} has an invalid account type.`);
             }
 
-            if (
-                item.accountId !== undefined &&
-                (typeof item.accountId !== "string" || !item.accountId.trim())
-            ) {
-                errors.push(`${label} has an invalid account reference.`);
+            if (!validAmount(account.openingBalance, true)) {
+                errors.push(`${label} has an invalid opening balance.`);
             }
         });
 
-        // ==========================================
-        // VALIDATE TRANSACTION NOTES
-        // ==========================================
-
-        Object.entries(transactionNotes).forEach(([transactionId, note]) => {
-            if (!transactionId.trim()) {
-                errors.push("A transaction note has an invalid transaction ID.");
-            }
-
-            if (typeof note !== "string") {
-                errors.push(
-                    `The note for transaction "${transactionId}" must be text.`
-                );
-            } else if (note.length > 1000) {
-                errors.push(
-                    `The note for transaction "${transactionId}" exceeds 1,000 characters.`
-                );
-            }
-        });
-
-        // ==========================================
-        // VALIDATE BUDGETS
-        // ==========================================
-
-        Object.entries(budgets).forEach(([category, amount]) => {
-            if (!categories.includes(category) || category === "Salary") {
-                errors.push(`Budget category "${category}" is not supported.`);
-            }
-
-            if (!Number.isFinite(amount) || amount <= 0) {
-                errors.push(`Budget for "${category}" has an invalid amount.`);
-            }
-        });
-
-        // ==========================================
-        // VALIDATE RECURRING RULES
-        // ==========================================
+        // ----------------------------------
+        // 5B. RECURRING RULES
+        // ----------------------------------
 
         const recurringIds = new Set();
 
-        recurring.forEach((rule, index) => {
+        data.recurring.forEach((rule, index) => {
             const label = `Recurring rule ${index + 1}`;
 
-            if (!rule || typeof rule !== "object" || Array.isArray(rule)) {
+            if (!isPlainObject(rule)) {
                 errors.push(`${label} is not a valid object.`);
                 return;
             }
 
-            if (typeof rule.id !== "string" || !rule.id.trim()) {
-                errors.push(`${label} is missing a valid ID.`);
+            if (!isValidUUID(rule.id)) {
+                errors.push(`${label} has an invalid ID.`);
             } else if (recurringIds.has(rule.id)) {
                 errors.push(`${label} has a duplicate ID.`);
             } else {
                 recurringIds.add(rule.id);
             }
 
-            if (typeof rule.description !== "string" || !rule.description.trim()) {
+            if (
+                typeof rule.description !== "string" ||
+                !rule.description.trim()
+            ) {
                 errors.push(`${label} has an invalid description.`);
             }
 
-            if (!Number.isFinite(rule.amount) || rule.amount <= 0) {
+            if (!validAmount(rule.amount)) {
                 errors.push(`${label} has an invalid amount.`);
             }
 
@@ -398,7 +380,16 @@
             }
 
             if (
+                rule.accountId !== undefined &&
+                rule.accountId !== null &&
+                !isValidUUID(rule.accountId)
+            ) {
+                errors.push(`${label} has an invalid account reference.`);
+            }
+
+            if (
                 rule.anchorDay !== undefined &&
+                rule.anchorDay !== null &&
                 (
                     !Number.isInteger(rule.anchorDay) ||
                     rule.anchorDay < 1 ||
@@ -409,201 +400,245 @@
             }
         });
 
-        // ==========================================
-        // VALIDATE SAVINGS GOALS
-        // ==========================================
+        // ----------------------------------
+        // 5C. TRANSACTIONS
+        // ----------------------------------
 
-        const savingsGoalIds = new Set();
+        const transactionIds = new Set();
 
-        savingsGoals.forEach((goal, index) => {
-            const label = `Savings goal ${index + 1}`;
+        data.transactions.forEach((item, index) => {
+            const label = `Transaction ${index + 1}`;
 
-            if (!goal || typeof goal !== "object" || Array.isArray(goal)) {
+            if (!isPlainObject(item)) {
                 errors.push(`${label} is not a valid object.`);
                 return;
             }
 
-            if (typeof goal.id !== "string" || !goal.id.trim()) {
-                errors.push(`${label} is missing a valid ID.`);
+            if (!isValidUUID(item.id)) {
+                errors.push(`${label} has an invalid ID.`);
+            } else if (transactionIds.has(item.id)) {
+                errors.push(`${label} has a duplicate ID.`);
+            } else {
+                transactionIds.add(item.id);
+            }
+
+            if (
+                typeof item.description !== "string" ||
+                !item.description.trim()
+            ) {
+                errors.push(`${label} has an invalid description.`);
+            }
+
+            if (!validAmount(item.amount)) {
+                errors.push(`${label} has an invalid amount.`);
+            }
+
+            if (!["income", "expense"].includes(item.type)) {
+                errors.push(`${label} has an invalid type.`);
+            }
+
+            if (!categories.includes(item.category)) {
+                errors.push(`${label} has an invalid category.`);
+            }
+
+            if (!isValidDate(item.date)) {
+                errors.push(`${label} has an invalid date.`);
+            }
+
+            if (
+                item.accountId !== undefined &&
+                item.accountId !== null &&
+                !isValidUUID(item.accountId)
+            ) {
+                errors.push(`${label} has an invalid account reference.`);
+            }
+
+            if (
+                item.recurringId !== undefined &&
+                item.recurringId !== null &&
+                !isValidUUID(item.recurringId)
+            ) {
+                errors.push(`${label} has an invalid recurring rule reference.`);
+            }
+
+            if (
+                item.paymentMethod !== undefined &&
+                typeof item.paymentMethod !== "string"
+            ) {
+                errors.push(`${label} has an invalid payment method.`);
+            }
+        });
+
+        // ----------------------------------
+        // 5D. CHECK REFERENCES
+        // ----------------------------------
+
+        data.accounts.forEach(account => {
+            if (!account || !isValidUUID(account.id)) return;
+        });
+
+        data.recurring.forEach(rule => {
+            if (!rule || !isValidUUID(rule.id)) return;
+
+            if (
+                rule.accountId &&
+                !accountIds.has(rule.accountId)
+            ) {
+                errors.push(
+                    `Recurring rule "${rule.description}" refers to an account that is missing from the backup.`
+                );
+            }
+        });
+
+        data.transactions.forEach(item => {
+            if (!item || !isValidUUID(item.id)) return;
+
+            if (
+                item.accountId &&
+                !accountIds.has(item.accountId)
+            ) {
+                errors.push(
+                    `Transaction "${item.description}" refers to an account that is missing from the backup.`
+                );
+            }
+
+            if (
+                item.recurringId &&
+                !recurringIds.has(item.recurringId)
+            ) {
+                errors.push(
+                    `Transaction "${item.description}" refers to a recurring rule that is missing from the backup.`
+                );
+            }
+        });
+
+        // ----------------------------------
+        // 5E. BUDGETS
+        // ----------------------------------
+
+        Object.entries(data.budgets).forEach(([category, amount]) => {
+            if (
+                !categories.includes(category) ||
+                category === "Salary"
+            ) {
+                errors.push(
+                    `Budget category "${category}" is not supported.`
+                );
+            }
+
+            if (!validAmount(amount)) {
+                errors.push(
+                    `Budget for "${category}" has an invalid amount.`
+                );
+            }
+        });
+
+        // ----------------------------------
+        // 5F. SAVINGS GOALS
+        // ----------------------------------
+
+        const savingsGoalIds = new Set();
+
+        data.savingsGoals.forEach((goal, index) => {
+            const label = `Savings goal ${index + 1}`;
+
+            if (!isPlainObject(goal)) {
+                errors.push(`${label} is not a valid object.`);
+                return;
+            }
+
+            if (!isValidUUID(goal.id)) {
+                errors.push(`${label} has an invalid ID.`);
             } else if (savingsGoalIds.has(goal.id)) {
                 errors.push(`${label} has a duplicate ID.`);
             } else {
                 savingsGoalIds.add(goal.id);
             }
 
-            if (typeof goal.name !== "string" || !goal.name.trim()) {
+            if (
+                typeof goal.name !== "string" ||
+                !goal.name.trim()
+            ) {
                 errors.push(`${label} has an invalid name.`);
             }
 
-            if (!Number.isFinite(goal.target) || goal.target <= 0) {
-                errors.push(`${label} has an invalid target amount.`);
+            if (!validAmount(goal.target)) {
+                errors.push(`${label} has an invalid target.`);
             }
 
-            if (
-                !Number.isFinite(goal.saved) ||
-                goal.saved < 0 ||
-                (Number.isFinite(goal.target) && goal.saved > goal.target)
-            ) {
+            if (!validAmount(goal.saved, true)) {
                 errors.push(`${label} has an invalid saved amount.`);
             }
 
             if (!isValidDate(goal.targetDate)) {
                 errors.push(`${label} has an invalid target date.`);
             }
-
-            if (
-                typeof goal.createdAt !== "string" ||
-                Number.isNaN(Date.parse(goal.createdAt))
-            ) {
-                errors.push(`${label} has an invalid creation date.`);
-            }
         });
 
-        // ==========================================
-        // VALIDATE ACCOUNTS AND WALLETS
-        // ==========================================
-
-        const accountIds = new Set();
-
-        accounts.forEach((account, index) => {
-            const label = `Account ${index + 1}`;
-
-            if (!account || typeof account !== "object" || Array.isArray(account)) {
-                errors.push(`${label} is not a valid object.`);
-                return;
-            }
-
-            if (typeof account.id !== "string" || !account.id.trim()) {
-                errors.push(`${label} is missing a valid ID.`);
-            } else if (accountIds.has(account.id)) {
-                errors.push(`${label} has a duplicate ID.`);
-            } else {
-                accountIds.add(account.id);
-            }
-
-            if (
-                typeof account.name !== "string" ||
-                !account.name.trim()
-            ) {
-                errors.push(`${label} has an invalid name.`);
-            }
-
-            if (!accountTypes.includes(account.type)) {
-                errors.push(`${label} has an invalid account type.`);
-            }
-
-            if (
-                !Number.isFinite(account.openingBalance) ||
-                account.openingBalance < 0
-            ) {
-                errors.push(`${label} has an invalid opening balance.`);
-            }
-
-            if (
-                account.createdAt !== undefined &&
-                (
-                    typeof account.createdAt !== "string" ||
-                    Number.isNaN(Date.parse(account.createdAt))
-                )
-            ) {
-                errors.push(`${label} has an invalid creation date.`);
-            }
-        });
-
-        // ==========================================
-        // VALIDATE TRANSACTION ACCOUNT REFERENCES
-        // ==========================================
-
-        transactions.forEach((item, index) => {
-            if (
-                item &&
-                typeof item.accountId === "string" &&
-                !accountIds.has(item.accountId)
-            ) {
-                errors.push(
-                    `Transaction ${index + 1} refers to an account that does not exist in this backup.`
-                );
-            }
-        });
-
-        // ==========================================
-        // VALIDATE TRANSFERS
-        // ==========================================
+        // ----------------------------------
+        // 5G. TRANSFERS
+        // ----------------------------------
 
         const transferIds = new Set();
 
-        transfers.forEach((transfer, index) => {
+        data.transfers.forEach((transfer, index) => {
             const label = `Transfer ${index + 1}`;
 
-            if (
-                !transfer ||
-                typeof transfer !== "object" ||
-                Array.isArray(transfer)
-            ) {
+            if (!isPlainObject(transfer)) {
                 errors.push(`${label} is not a valid object.`);
                 return;
             }
 
-            if (typeof transfer.id !== "string" || !transfer.id.trim()) {
-                errors.push(`${label} is missing a valid ID.`);
+            if (!isValidUUID(transfer.id)) {
+                errors.push(`${label} has an invalid ID.`);
             } else if (transferIds.has(transfer.id)) {
                 errors.push(`${label} has a duplicate ID.`);
             } else {
                 transferIds.add(transfer.id);
             }
 
-            if (
-                typeof transfer.fromAccountId !== "string" ||
-                !transfer.fromAccountId.trim()
-            ) {
+            if (!isValidUUID(transfer.fromAccountId)) {
                 errors.push(`${label} has an invalid source account.`);
             } else if (!accountIds.has(transfer.fromAccountId)) {
-                errors.push(`${label} refers to a source account that does not exist.`);
+                errors.push(`${label} refers to a missing source account.`);
             }
 
-            if (
-                typeof transfer.toAccountId !== "string" ||
-                !transfer.toAccountId.trim()
-            ) {
+            if (!isValidUUID(transfer.toAccountId)) {
                 errors.push(`${label} has an invalid destination account.`);
             } else if (!accountIds.has(transfer.toAccountId)) {
-                errors.push(`${label} refers to a destination account that does not exist.`);
+                errors.push(`${label} refers to a missing destination account.`);
             }
 
-            if (
-                typeof transfer.fromAccountId === "string" &&
-                typeof transfer.toAccountId === "string" &&
-                transfer.fromAccountId === transfer.toAccountId
-            ) {
+            if (transfer.fromAccountId === transfer.toAccountId) {
                 errors.push(`${label} cannot transfer to the same account.`);
             }
 
-            if (
-                !Number.isFinite(transfer.amount) ||
-                transfer.amount <= 0
-            ) {
+            if (!validAmount(transfer.amount)) {
                 errors.push(`${label} has an invalid amount.`);
             }
 
             if (!isValidDate(transfer.date)) {
                 errors.push(`${label} has an invalid date.`);
             }
+        });
 
-            if (
-                transfer.description !== undefined &&
-                typeof transfer.description !== "string"
-            ) {
-                errors.push(`${label} has an invalid description.`);
+        // ----------------------------------
+        // 5H. TRANSACTION NOTES
+        // ----------------------------------
+
+        Object.entries(data.transactionNotes).forEach(([id, note]) => {
+            if (!isValidUUID(id)) {
+                errors.push(`Transaction note has an invalid transaction ID.`);
             }
 
-            if (
-                transfer.createdAt !== undefined &&
-                (
-                    typeof transfer.createdAt !== "string" ||
-                    Number.isNaN(Date.parse(transfer.createdAt))
-                )
-            ) {
-                errors.push(`${label} has an invalid creation date.`);
+            if (!transactionIds.has(id)) {
+                errors.push(
+                    `A transaction note refers to a transaction missing from the backup.`
+                );
+            }
+
+            if (typeof note !== "string") {
+                errors.push(`A transaction note must contain text.`);
             }
         });
 
@@ -613,25 +648,29 @@
         };
     }
 
-    // ==========================================
-    // SHOW BACKUP PREVIEW
-    // ==========================================
+    // --------------------------------------
+    // 6. DISPLAY BACKUP PREVIEW
+    // --------------------------------------
 
     function showPreview(backup) {
         const validation = validateBackup(backup);
 
         if (!validation.valid) {
             selectedBackup = null;
-            restoreButton.disabled = true;
+            setRestoreEnabled(false);
 
-            preview.textContent =
-                `Backup rejected: ${validation.errors.slice(0, 4).join(" ")}` +
-                (validation.errors.length > 4
-                    ? ` And ${validation.errors.length - 4} more issue(s).`
-                    : "");
+            showPreviewMessage(
+                "Backup rejected: " +
+                validation.errors.slice(0, 5).join(" ") +
+                (
+                    validation.errors.length > 5
+                        ? ` And ${validation.errors.length - 5} more issue(s).`
+                        : ""
+                )
+            );
 
             setStatus(
-                "The selected file failed validation. Your current data has not been changed.",
+                "The selected file failed validation. No data has been changed.",
                 "error"
             );
 
@@ -640,202 +679,311 @@
 
         selectedBackup = backup;
 
-        const transactionCount = backup.data.transactions.length;
-        const budgetCount = Object.keys(backup.data.budgets).length;
-        const recurringCount = backup.data.recurring.length;
+        const data = backup.data;
 
-        const savingsGoalCount = backup.data.savingsGoals
-            ? backup.data.savingsGoals.length
-            : 0;
-
-        const accountCount = backup.data.accounts
-            ? backup.data.accounts.length
-            : 0;
-
-        const transferCount = backup.data.transfers
-            ? backup.data.transfers.length
-            : 0;
-
-        const transactionNoteCount = backup.data.transactionNotes
-            ? Object.keys(backup.data.transactionNotes).length
-            : 0;
-
-        const exportedDate = backup.exportedAt &&
+        const exportedDate =
+            backup.exportedAt &&
             !Number.isNaN(Date.parse(backup.exportedAt))
-            ? new Date(backup.exportedAt).toLocaleString()
-            : "Unknown date";
+                ? new Date(backup.exportedAt).toLocaleString()
+                : "Unknown date";
 
-        preview.textContent =
-            `Valid Spendly backup • Exported: ${exportedDate} • ` +
-            `${transactionCount} transactions • ${budgetCount} budgets • ` +
-            `${recurringCount} recurring rules • ${savingsGoalCount} savings goals • ` +
-            `${accountCount} accounts • ${transferCount} transfers • ` +
-            `${transactionNoteCount} transaction notes`;
+        showPreviewMessage(
+            `Valid Spendly backup • Exported: ${exportedDate}\n\n` +
+            `${data.transactions.length} transactions\n` +
+            `${Object.keys(data.budgets).length} budgets\n` +
+            `${data.recurring.length} recurring rules\n` +
+            `${data.savingsGoals.length} savings goals\n` +
+            `${data.accounts.length} accounts\n` +
+            `${data.transfers.length} transfers\n` +
+            `${Object.keys(data.transactionNotes).length} transaction notes`
+        );
 
-        restoreButton.disabled = false;
+        setRestoreEnabled(true);
 
         setStatus(
-            "Backup validated. Review the preview before restoring.",
+            "Backup validated. Review all seven data groups before restoring.",
             "success"
         );
     }
 
-    // ==========================================
-    // HANDLE FILE SELECTION
-    // ==========================================
+    // --------------------------------------
+    // 7. READ SELECTED BACKUP FILE
+    // --------------------------------------
 
     async function handleFileSelection() {
         selectedBackup = null;
-        restoreButton.disabled = true;
+        setRestoreEnabled(false);
 
-        const file = fileInput.files && fileInput.files[0];
+        const file = fileInput?.files?.[0];
 
         if (!file) {
-            preview.textContent = "No backup file selected.";
+            showPreviewMessage("No backup file selected.");
             setStatus("");
             return;
         }
 
-        if (file.size > 5 * 1024 * 1024) {
-            preview.textContent =
-                "File is too large. Spendly backup files must be 5 MB or smaller.";
+        if (file.size > MAX_FILE_SIZE) {
+            showPreviewMessage(
+                "File is too large. Spendly backup files must be 5 MB or smaller."
+            );
 
             setStatus("Backup file rejected.", "error");
+
             fileInput.value = "";
             return;
         }
 
         try {
-            const text = await file.text();
-            const backup = JSON.parse(text);
+            const fileText = await file.text();
+            const backup = JSON.parse(fileText);
 
             showPreview(backup);
 
         } catch (error) {
             console.error("Could not read backup:", error);
 
-            preview.textContent =
-                "Could not read this file. Choose a valid Spendly JSON backup.";
+            showPreviewMessage(
+                "Could not read this file. Choose a valid Spendly JSON backup."
+            );
 
             setStatus(
-                "Invalid JSON file. Your current data has not been changed.",
+                "Invalid JSON file. No data has been changed.",
                 "error"
             );
         }
     }
 
-    // ==========================================
-    // RESTORE BACKUP
-    // ==========================================
+    // --------------------------------------
+    // 8. GET AUTHENTICATED SUPABASE USER
+    // --------------------------------------
 
-    function restoreBackup() {
-        if (!selectedBackup) return;
+    async function getAuthenticatedSession() {
+        const supabase = window.spendlySupabase;
 
-        const transactions = selectedBackup.data.transactions;
-        const budgets = selectedBackup.data.budgets;
-        const recurring = selectedBackup.data.recurring;
+        if (!supabase || !supabase.auth) {
+            throw new Error(
+                "Spendly cloud services are not available. Check your connection and reload the app."
+            );
+        }
 
-        // Older backups may not contain these fields.
-        const savingsGoals = selectedBackup.data.savingsGoals || [];
-        const accounts = selectedBackup.data.accounts || [];
-        const transfers = selectedBackup.data.transfers || [];
-        const transactionNotes = selectedBackup.data.transactionNotes || {};
+        const { data, error } = await supabase.auth.getSession();
 
-        const confirmed = window.confirm(
-            "Restore this Spendly backup?\n\n" +
-            `Transactions: ${transactions.length}\n` +
-            `Budgets: ${Object.keys(budgets).length}\n` +
-            `Recurring rules: ${recurring.length}\n` +
-            `Savings goals: ${savingsGoals.length}\n` +
-            `Accounts: ${accounts.length}\n` +
-            `Transfers: ${transfers.length}\n` +
-            `Transaction notes: ${Object.keys(transactionNotes).length}\n\n` +
-            "This will REPLACE the data currently saved in this browser. " +
-            "This cannot be undone unless you have another backup."
-        );
+        if (error) {
+            throw error;
+        }
 
-        if (!confirmed) return;
+        if (!data?.session?.user?.id) {
+            throw new Error(
+                "Please sign in to Spendly before restoring a cloud backup."
+            );
+        }
 
-        // Keep current values so a storage failure can be rolled back.
-        const previousValues = {};
+        return data.session;
+    }
+
+    // --------------------------------------
+    // 9. WRITE RESTORED DATA TO LOCAL STORAGE
+    // --------------------------------------
+
+    function updateLocalStorage(data) {
+        const values = {
+            transactions: data.transactions,
+            budgets: data.budgets,
+            recurring: data.recurring,
+            savingsGoals: data.savingsGoals,
+            accounts: data.accounts,
+            transfers: data.transfers,
+            transactionNotes: data.transactionNotes
+        };
+
+        Object.entries(values).forEach(([name, value]) => {
+            localStorage.setItem(
+                STORAGE_KEYS[name],
+                JSON.stringify(value)
+            );
+        });
+    }
+
+    // --------------------------------------
+    // 10. CLOUD RESTORE
+    // --------------------------------------
+
+    async function restoreBackup() {
+        if (!selectedBackup || isRestoring) {
+            return;
+        }
+
+        const validation = validateBackup(selectedBackup);
+
+        if (!validation.valid) {
+            setStatus(
+                "The selected backup is no longer valid. Select it again.",
+                "error"
+            );
+
+            setRestoreEnabled(false);
+            return;
+        }
+
+        let session;
 
         try {
-            Object.values(STORAGE_KEYS).forEach(key => {
-                previousValues[key] = localStorage.getItem(key);
-            });
+            session = await getAuthenticatedSession();
 
-            localStorage.setItem(
-                STORAGE_KEYS.transactions,
-                JSON.stringify(transactions)
-            );
-
-            localStorage.setItem(
-                STORAGE_KEYS.budgets,
-                JSON.stringify(budgets)
-            );
-
-            localStorage.setItem(
-                STORAGE_KEYS.recurring,
-                JSON.stringify(recurring)
-            );
-
-            localStorage.setItem(
-                STORAGE_KEYS.savingsGoals,
-                JSON.stringify(savingsGoals)
-            );
-
-            localStorage.setItem(
-                STORAGE_KEYS.accounts,
-                JSON.stringify(accounts)
-            );
-
-            localStorage.setItem(
-                STORAGE_KEYS.transfers,
-                JSON.stringify(transfers)
-            );
-
-            localStorage.setItem(
-                STORAGE_KEYS.transactionNotes,
-                JSON.stringify(transactionNotes)
-            );
+        } catch (error) {
+            console.error("Authentication check failed:", error);
 
             setStatus(
-                "Backup restored. Spendly will reload your dashboard.",
+                error.message ||
+                "Could not verify your Spendly account.",
+                "error"
+            );
+
+            return;
+        }
+
+        const data = selectedBackup.data;
+
+        const summary =
+            `Transactions: ${data.transactions.length}\n` +
+            `Budgets: ${Object.keys(data.budgets).length}\n` +
+            `Recurring rules: ${data.recurring.length}\n` +
+            `Savings goals: ${data.savingsGoals.length}\n` +
+            `Accounts: ${data.accounts.length}\n` +
+            `Transfers: ${data.transfers.length}\n` +
+            `Transaction notes: ${Object.keys(data.transactionNotes).length}`;
+
+        const confirmed = window.confirm(
+            "IMPORTANT: RESTORE SPENDLY CLOUD DATA\n\n" +
+            "This will REPLACE all seven data groups belonging to your signed-in account.\n\n" +
+            summary +
+            "\n\nThe change will sync to your other signed-in devices.\n\n" +
+            "A recovery snapshot of your current cloud data will be saved before replacement.\n\n" +
+            "Only continue if you are certain this is the backup you want to restore."
+        );
+
+        if (!confirmed) {
+            return;
+        }
+
+        const finalConfirmation = window.confirm(
+            "FINAL CONFIRMATION\n\n" +
+            "You are about to replace your current Spendly cloud data.\n\n" +
+            "Are you absolutely sure you want to continue?"
+        );
+
+        if (!finalConfirmation) {
+            return;
+        }
+
+        isRestoring = true;
+        setRestoreEnabled(false);
+
+        if (restoreButton) {
+            restoreButton.textContent = "Restoring...";
+        }
+
+        setStatus(
+            "Restoring your Spendly cloud data. Please do not close this page...",
+            "loading"
+        );
+
+        try {
+            const supabase = window.spendlySupabase;
+
+            // Verify that the same account is still active.
+            const currentSession = await getAuthenticatedSession();
+
+            if (currentSession.user.id !== session.user.id) {
+                throw new Error(
+                    "Your signed-in account changed. Please select the backup again."
+                );
+            }
+
+            // This is the ONLY operation that replaces cloud data.
+            // The database function handles the transaction atomically.
+            const { data: result, error } = await supabase.rpc(
+                "restore_spendly_backup",
+                {
+                    p_backup: selectedBackup
+                }
+            );
+
+            if (error) {
+                throw error;
+            }
+
+            if (!result || result.success !== true) {
+                throw new Error(
+                    "Supabase did not confirm that the backup was restored."
+                );
+            }
+
+            // Cloud restoration has succeeded.
+            // Update the browser cache to match the restored backup.
+            try {
+                updateLocalStorage(data);
+            } catch (storageError) {
+                console.error(
+                    "Cloud restore succeeded, but local cache update failed:",
+                    storageError
+                );
+
+                setStatus(
+                    "Cloud restore succeeded. Spendly will reload and refresh its local data from the cloud.",
+                    "success"
+                );
+
+                window.location.reload();
+                return;
+            }
+
+            setStatus(
+                "Cloud backup restored successfully. Reloading Spendly...",
                 "success"
             );
 
             window.location.reload();
 
         } catch (error) {
-            console.error("Backup restore failed:", error);
-
-            // Best-effort rollback if one of the writes failed.
-            Object.entries(previousValues).forEach(([key, value]) => {
-                try {
-                    if (value === null) {
-                        localStorage.removeItem(key);
-                    } else {
-                        localStorage.setItem(key, value);
-                    }
-
-                } catch (rollbackError) {
-                    console.error("Could not roll back storage:", rollbackError);
-                }
-            });
+            console.error("Cloud backup restore failed:", error);
 
             setStatus(
-                "Restore failed. Spendly tried to preserve your previous data. Check available browser storage.",
+                error.message ||
+                "Cloud restore failed. Your existing cloud data was not replaced if the database transaction rolled back.",
                 "error"
             );
+
+        } finally {
+            isRestoring = false;
+
+            if (restoreButton) {
+                restoreButton.textContent = "Restore Backup";
+            }
+
+            if (selectedBackup) {
+                setRestoreEnabled(true);
+            }
         }
     }
 
-    // ==========================================
-    // EVENT LISTENERS
-    // ==========================================
+    // --------------------------------------
+    // 11. EVENT LISTENERS
+    // --------------------------------------
 
-    exportButton.addEventListener("click", downloadBackup);
-    fileInput.addEventListener("change", handleFileSelection);
-    restoreButton.addEventListener("click", restoreBackup);
+    if (exportButton) {
+        exportButton.addEventListener("click", downloadBackup);
+    }
+
+    if (fileInput) {
+        fileInput.addEventListener("change", handleFileSelection);
+    }
+
+    if (restoreButton) {
+        restoreButton.addEventListener("click", restoreBackup);
+        restoreButton.disabled = true;
+    }
+
+    console.log("Spendly Cloud Backup Module loaded successfully.");
 
 })();
