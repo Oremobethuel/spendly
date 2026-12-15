@@ -196,17 +196,51 @@
             /* MONTHLY SNAPSHOT */
 
             #monthly-snapshot {
+                --snapshot-surface: #ffffff;
+                --snapshot-card: #f0f6fc;
+                --snapshot-border: #d5e2ef;
+                --snapshot-divider: #e2eaf2;
+                --snapshot-heading: #102a43;
+                --snapshot-text: #486581;
+                --snapshot-muted: #627d98;
+                --snapshot-accent-bg: #e0f2fe;
+                --snapshot-accent-border: #b6d8f0;
+                --snapshot-accent-text: #075985;
+                --snapshot-accent-hover: #c9e8fb;
+                --snapshot-primary: #0878b9;
+                --snapshot-primary-hover: #06649c;
+
                 width: 100%;
                 margin: 28px 0;
                 padding: 26px;
-                background: #ffffff;
-                border: 1px solid #d5e2ef;
+                color: var(--snapshot-heading);
+                background: var(--snapshot-surface);
+                border: 1px solid var(--snapshot-border);
                 border-radius: 20px;
                 box-shadow: 0 8px 24px rgba(16, 42, 67, 0.07);
                 box-sizing: border-box;
             }
 
-            #monthly-snapshot * {
+            :root[data-theme="dark"] #monthly-snapshot {
+                --snapshot-surface: #172638;
+                --snapshot-card: #203449;
+                --snapshot-border: #344b61;
+                --snapshot-divider: #344b61;
+                --snapshot-heading: #edf5fc;
+                --snapshot-text: #c0d0df;
+                --snapshot-muted: #a7bacd;
+                --snapshot-accent-bg: #173b56;
+                --snapshot-accent-border: #285b7d;
+                --snapshot-accent-text: #a8ddff;
+                --snapshot-accent-hover: #204c6b;
+                --snapshot-primary: #0878b9;
+                --snapshot-primary-hover: #1594d5;
+                box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+            }
+
+            #monthly-snapshot *,
+            #monthly-snapshot *::before,
+            #monthly-snapshot *::after {
                 box-sizing: border-box;
             }
 
@@ -217,27 +251,30 @@
                 gap: 16px;
                 margin-bottom: 22px;
                 padding-bottom: 18px;
-                border-bottom: 1px solid #e2eaf2;
+                border-bottom: 1px solid var(--snapshot-divider);
             }
 
             .snapshot-heading h2 {
                 margin: 0 0 5px;
-                color: #102a43;
+                color: var(--snapshot-heading);
                 font-size: 21px;
                 font-weight: 750;
+                line-height: 1.3;
             }
 
             .snapshot-heading p {
                 margin: 0;
-                color: #627d98;
+                color: var(--snapshot-muted);
                 font-size: 13px;
+                line-height: 1.5;
             }
 
             .snapshot-month {
                 flex-shrink: 0;
                 padding: 8px 12px;
-                color: #075985;
-                background: #e0f2fe;
+                color: var(--snapshot-accent-text);
+                background: var(--snapshot-accent-bg);
+                border: 1px solid var(--snapshot-accent-border);
                 border-radius: 8px;
                 font-size: 12px;
                 font-weight: 700;
@@ -251,35 +288,37 @@
             }
 
             .snapshot-metric {
+                display: flex;
                 min-width: 0;
                 min-height: 112px;
-                padding: 19px;
-                background: #f0f6fc;
-                border: 1px solid #d3e1ee;
-                border-radius: 14px;
-                display: flex;
                 flex-direction: column;
                 justify-content: space-between;
                 gap: 14px;
+                padding: 19px;
+                background: var(--snapshot-card);
+                border: 1px solid var(--snapshot-border);
+                border-radius: 14px;
             }
 
             .snapshot-metric-label {
                 margin: 0;
-                color: #486581;
+                color: var(--snapshot-text);
                 font-size: 13px;
                 font-weight: 650;
+                line-height: 1.4;
             }
 
             .snapshot-metric-value {
                 margin: 0;
-                color: #102a43;
+                color: var(--snapshot-heading);
                 font-size: clamp(17px, 2vw, 23px);
                 font-weight: 800;
                 line-height: 1.25;
                 overflow-wrap: anywhere;
             }
 
-            .snapshot-metric-value.income-text {
+            .snapshot-metric-value.income-text,
+            .snapshot-metric-value.savings-text {
                 color: #00875a;
             }
 
@@ -287,8 +326,13 @@
                 color: #dc3545;
             }
 
-            .snapshot-metric-value.savings-text {
-                color: #00875a;
+            :root[data-theme="dark"] .snapshot-metric-value.income-text,
+            :root[data-theme="dark"] .snapshot-metric-value.savings-text {
+                color: #54d6a0;
+            }
+
+            :root[data-theme="dark"] .snapshot-metric-value.expense-text {
+                color: #ff858e;
             }
 
             .snapshot-insights {
@@ -302,31 +346,34 @@
                 min-width: 0;
                 min-height: 145px;
                 padding: 21px;
-                background: #f0f6fc;
-                border: 1px solid #d3e1ee;
+                background: var(--snapshot-card);
+                border: 1px solid var(--snapshot-border);
                 border-radius: 14px;
             }
 
             .snapshot-insight-label {
                 margin: 0 0 12px;
-                color: #486581;
+                color: var(--snapshot-text);
                 font-size: 13px;
                 font-weight: 650;
+                line-height: 1.4;
             }
 
             .snapshot-insight-title {
                 margin: 0 0 7px;
-                color: #102a43;
+                color: var(--snapshot-heading);
                 font-size: 20px;
                 font-weight: 750;
+                line-height: 1.35;
                 overflow-wrap: anywhere;
             }
 
             .snapshot-insight-description {
                 margin: 0;
-                color: #627d98;
+                color: var(--snapshot-muted);
                 font-size: 13px;
                 line-height: 1.6;
+                overflow-wrap: anywhere;
             }
 
             .snapshot-trend-title.positive {
@@ -338,45 +385,69 @@
             }
 
             .snapshot-trend-title.neutral {
-                color: #334e68;
+                color: var(--snapshot-text);
+            }
+
+            :root[data-theme="dark"] .snapshot-trend-title.positive {
+                color: #54d6a0;
+            }
+
+            :root[data-theme="dark"] .snapshot-trend-title.negative {
+                color: #ff858e;
             }
 
             .snapshot-actions {
                 display: flex;
                 flex-wrap: wrap;
+                align-items: center;
                 gap: 12px;
                 padding-top: 4px;
             }
 
             .snapshot-link {
                 display: inline-flex;
+                min-height: 43px;
                 align-items: center;
                 justify-content: center;
-                min-height: 43px;
                 padding: 11px 17px;
+                border: 1px solid var(--snapshot-accent-border);
                 border-radius: 9px;
-                background: #e0f2fe;
-                border: 1px solid #b6d8f0;
-                color: #075985;
+                color: var(--snapshot-accent-text);
+                background: var(--snapshot-accent-bg);
                 font-size: 13px;
                 font-weight: 700;
+                line-height: 1.3;
+                text-align: center;
                 text-decoration: none;
-                transition: background 0.2s ease, transform 0.2s ease;
+                cursor: pointer;
+                transition:
+                    background-color 0.2s ease,
+                    border-color 0.2s ease,
+                    color 0.2s ease,
+                    transform 0.2s ease,
+                    box-shadow 0.2s ease;
             }
 
             .snapshot-link:hover {
-                background: #c9e8fb;
+                background: var(--snapshot-accent-hover);
                 transform: translateY(-1px);
+            }
+
+            .snapshot-link:focus-visible {
+                outline: 3px solid rgba(8, 120, 185, 0.35);
+                outline-offset: 3px;
             }
 
             .snapshot-link.primary {
                 color: #ffffff;
-                background: #0878b9;
-                border-color: #0878b9;
+                background: var(--snapshot-primary);
+                border-color: var(--snapshot-primary);
             }
 
             .snapshot-link.primary:hover {
-                background: #06649c;
+                color: #ffffff;
+                background: var(--snapshot-primary-hover);
+                border-color: var(--snapshot-primary-hover);
             }
 
             @media (max-width: 900px) {
@@ -387,14 +458,15 @@
 
             @media (max-width: 600px) {
                 #monthly-snapshot {
-                    padding: 19px;
                     margin: 20px 0;
+                    padding: 19px;
                     border-radius: 15px;
                 }
 
                 .snapshot-heading {
                     align-items: flex-start;
                     flex-direction: column;
+                    gap: 12px;
                 }
 
                 .snapshot-metrics {
@@ -418,17 +490,34 @@
                 }
 
                 .snapshot-actions {
+                    align-items: stretch;
                     flex-direction: column;
+                    gap: 10px;
                 }
 
                 .snapshot-link {
                     width: 100%;
+                    min-height: 44px;
                 }
             }
 
             @media (max-width: 360px) {
+                #monthly-snapshot {
+                    padding: 15px;
+                }
+
                 .snapshot-metrics {
                     grid-template-columns: 1fr;
+                }
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                .snapshot-link {
+                    transition: none;
+                }
+
+                .snapshot-link:hover {
+                    transform: none;
                 }
             }
         `;

@@ -1,6 +1,6 @@
 
 // ==========================================
-// SPENDLY - SUPABASE AUTHENTICATION
+// SPENDLY - SECURE SUPABASE AUTHENTICATION
 // ==========================================
 
 (() => {
@@ -9,394 +9,486 @@
     const supabase = window.spendlySupabase;
 
     if (!supabase) {
-        console.error(
-            "Spendly Auth: Supabase client is unavailable."
-        );
+        console.error("Spendly Auth: Supabase client unavailable.");
         return;
     }
 
-    const main = document.querySelector("main");
+    const DASHBOARD_URL = "index.html";
+    const LOGIN_URL = "login.html";
 
-    if (!main) {
-        console.error(
-            "Spendly Auth: Main element was not found."
+    const isLoginPage = Boolean(
+        document.getElementById("spendly-auth-form")
+    );
+
+    let currentSession = null;
+    let redirecting = false;
+    let initialSessionDispatched = false;
+
+    // ==========================================
+    // 1. SHARED AUTHENTICATION HELPERS
+    // ==========================================
+
+    function dispatchAuthEvent(event, session) {
+        window.dispatchEvent(
+            new CustomEvent("spendly:auth-changed", {
+                detail: {
+                    event,
+                    session,
+                    user: session?.user || null
+                }
+            })
         );
-        return;
+    }
+
+    function dispatchInitialSession(session) {
+        if (!session || initialSessionDispatched) return;
+
+        initialSessionDispatched = true;
+
+        dispatchAuthEvent("INITIAL_SESSION", session);
+    }
+
+    function redirectTo(url) {
+        if (redirecting) return;
+
+        redirecting = true;
+        window.location.replace(url);
     }
 
     // ==========================================
-    // 1. CREATE AUTHENTICATION INTERFACE
+    // 2. LOGIN PAGE
     // ==========================================
 
-    const authSection = document.createElement("section");
+    if (isLoginPage) {
+        const form = document.getElementById("spendly-auth-form");
+        const emailInput = document.getElementById("spendly-auth-email");
+        const passwordInput = document.getElementById("spendly-auth-password");
+        const submitButton = document.getElementById("spendly-login-button");
+        const status = document.getElementById("spendly-auth-status");
 
-    authSection.id = "spendly-auth";
-    authSection.className = "section-card";
+        const loginTab = document.getElementById("login-tab");
+        const signupTab = document.getElementById("signup-tab");
+        const heading = document.getElementById("auth-heading");
+        const description = document.getElementById("auth-description");
 
-    authSection.innerHTML = `
-        <div class="section-heading">
-            <div>
-                <h2>Your Spendly Account</h2>
-                <p>Sign in to access your personal account.</p>
-            </div>
-        </div>
+        let currentMode = "login";
 
-        <div id="spendly-auth-form-area">
-            <form id="spendly-auth-form">
+        function showStatus(message, type = "") {
+            if (!status) return;
 
-                <div class="form-group">
-                    <label for="spendly-auth-email">
-                        Email address
-                    </label>
+            status.textContent = message;
+            status.className = "auth-status";
 
-                    <input
-                        type="email"
-                        id="spendly-auth-email"
-                        placeholder="you@example.com"
-                        autocomplete="email"
-                        required
-                    >
-                </div>
-
-                <div class="form-group">
-                    <label for="spendly-auth-password">
-                        Password
-                    </label>
-
-                    <input
-                        type="password"
-                        id="spendly-auth-password"
-                        placeholder="Enter your password"
-                        autocomplete="current-password"
-                        minlength="6"
-                        required
-                    >
-                </div>
-
-                <div class="spendly-auth-actions">
-                    <button
-                        type="submit"
-                        class="primary-button"
-                        id="spendly-login-button"
-                    >
-                        Log In
-                    </button>
-
-                    <button
-                        type="button"
-                        class="secondary-button"
-                        id="spendly-signup-button"
-                    >
-                        Create Account
-                    </button>
-                </div>
-
-            </form>
-        </div>
-
-        <div id="spendly-auth-user" hidden>
-            <p>You are signed in as:</p>
-
-            <h3 id="spendly-auth-user-email"></h3>
-
-            <button
-                type="button"
-                class="secondary-button"
-                id="spendly-logout-button"
-            >
-                Sign Out
-            </button>
-        </div>
-
-        <p
-            id="spendly-auth-status"
-            class="backup-status"
-            role="status"
-            aria-live="polite"
-        ></p>
-    `;
-
-    const welcomePanel = main.querySelector(".welcome-panel");
-
-    if (welcomePanel) {
-        main.insertBefore(authSection, welcomePanel);
-    } else {
-        main.prepend(authSection);
-    }
-
-    // ==========================================
-    // 2. ELEMENT REFERENCES
-    // ==========================================
-
-    const authForm = document.getElementById(
-        "spendly-auth-form"
-    );
-
-    const emailInput = document.getElementById(
-        "spendly-auth-email"
-    );
-
-    const passwordInput = document.getElementById(
-        "spendly-auth-password"
-    );
-
-    const loginButton = document.getElementById(
-        "spendly-login-button"
-    );
-
-    const signupButton = document.getElementById(
-        "spendly-signup-button"
-    );
-
-    const logoutButton = document.getElementById(
-        "spendly-logout-button"
-    );
-
-    const formArea = document.getElementById(
-        "spendly-auth-form-area"
-    );
-
-    const userArea = document.getElementById(
-        "spendly-auth-user"
-    );
-
-    const userEmail = document.getElementById(
-        "spendly-auth-user-email"
-    );
-
-    const statusMessage = document.getElementById(
-        "spendly-auth-status"
-    );
-
-    // ==========================================
-    // 3. AUTHENTICATION STATUS
-    // ==========================================
-
-    function showStatus(message, isError = false) {
-        statusMessage.textContent = message;
-
-        statusMessage.style.color = isError
-            ? "#dc2626"
-            : "#15803d";
-    }
-
-    function setLoading(isLoading) {
-        loginButton.disabled = isLoading;
-        signupButton.disabled = isLoading;
-        logoutButton.disabled = isLoading;
-
-        loginButton.textContent = isLoading
-            ? "Please wait..."
-            : "Log In";
-
-        signupButton.textContent = isLoading
-            ? "Please wait..."
-            : "Create Account";
-    }
-
-    function updateInterface(session) {
-        const user = session?.user;
-
-        if (user) {
-            formArea.hidden = true;
-            userArea.hidden = false;
-
-            userEmail.textContent =
-                user.email || "Signed-in user";
-
-            showStatus("Your Spendly account is active.");
-        } else {
-            formArea.hidden = false;
-            userArea.hidden = true;
-
-            userEmail.textContent = "";
+            if (type) {
+                status.classList.add(type);
+            }
         }
-    }
 
-    // ==========================================
-    // 4. LOG IN
-    // ==========================================
+        function setLoading(loading) {
+            if (!submitButton || redirecting) return;
 
-    authForm.addEventListener("submit", async (event) => {
-        event.preventDefault();
+            submitButton.disabled = loading;
 
-        const email = emailInput.value.trim();
-        const password = passwordInput.value;
+            submitButton.textContent = loading
+                ? "Please wait..."
+                : currentMode === "signup"
+                    ? "Create Spendly Account"
+                    : "Sign In to Spendly";
+        }
 
-        setLoading(true);
-        showStatus("Signing in...");
+        function setMode(mode, clearStatus = true) {
+            currentMode = mode;
+            form.dataset.mode = mode;
 
-        try {
-            const { error } =
-                await supabase.auth.signInWithPassword({
-                    email,
-                    password
-                });
+            loginTab.classList.toggle("active", mode === "login");
+            signupTab.classList.toggle("active", mode === "signup");
 
-            if (error) {
-                throw error;
+            loginTab.setAttribute(
+                "aria-selected",
+                String(mode === "login")
+            );
+
+            signupTab.setAttribute(
+                "aria-selected",
+                String(mode === "signup")
+            );
+
+            heading.textContent = mode === "signup"
+                ? "Create your account"
+                : "Welcome back";
+
+            description.textContent = mode === "signup"
+                ? "Create your account and start managing your money."
+                : "Sign in to continue to your Spendly dashboard.";
+
+            passwordInput.autocomplete = mode === "signup"
+                ? "new-password"
+                : "current-password";
+
+            if (clearStatus) {
+                showStatus("");
             }
 
-            passwordInput.value = "";
-
-            showStatus("Successfully signed in!");
-
-        } catch (error) {
-            console.error("Spendly Login Error:", error);
-
-            showStatus(error.message, true);
-
-        } finally {
             setLoading(false);
         }
-    });
 
-    // ==========================================
-    // 5. CREATE ACCOUNT
-    // ==========================================
+        loginTab.addEventListener("click", () => {
+            setMode("login");
+        });
 
-    signupButton.addEventListener("click", async () => {
-        const email = emailInput.value.trim();
-        const password = passwordInput.value;
+        signupTab.addEventListener("click", () => {
+            setMode("signup");
+        });
 
-        if (!email || !password) {
-            showStatus(
-                "Enter your email address and password first.",
-                true
-            );
-            return;
-        }
+        // ==========================================
+        // 3. LOGIN AND REGISTRATION
+        // ==========================================
 
-        if (password.length < 6) {
-            showStatus(
-                "Your password must contain at least 6 characters.",
-                true
-            );
-            return;
-        }
+        form.addEventListener("submit", async event => {
+            event.preventDefault();
 
-        setLoading(true);
-        showStatus("Creating your account...");
+            if (redirecting || submitButton.disabled) return;
 
-        try {
-            const { data, error } =
-                await supabase.auth.signUp({
-                    email,
-                    password
-                });
+            const email = emailInput.value.trim();
+            const password = passwordInput.value;
 
-            if (error) {
-                throw error;
+            if (!email || !password) {
+                showStatus(
+                    "Please enter your email address and password.",
+                    "error"
+                );
+                return;
             }
 
-            passwordInput.value = "";
-
-            if (data.session) {
-                showStatus("Account created successfully!");
-            } else {
+            if (password.length < 6) {
                 showStatus(
-                    "Account created! Check your email for the confirmation link before logging in."
+                    "Your password must contain at least 6 characters.",
+                    "error"
+                );
+                return;
+            }
+
+            setLoading(true);
+
+            try {
+                if (currentMode === "login") {
+                    showStatus("Signing in...");
+
+                    const { data, error } =
+                        await supabase.auth.signInWithPassword({
+                            email,
+                            password
+                        });
+
+                    if (error) throw error;
+
+                    if (!data.session) {
+                        throw new Error(
+                            "Login completed without an active session. Please try again."
+                        );
+                    }
+
+                    passwordInput.value = "";
+
+                    showStatus(
+                        "Login successful. Opening Spendly...",
+                        "success"
+                    );
+
+                    redirectTo(DASHBOARD_URL);
+
+                } else {
+                    showStatus("Creating your account...");
+
+                    const { data, error } =
+                        await supabase.auth.signUp({
+                            email,
+                            password
+                        });
+
+                    if (error) throw error;
+
+                    passwordInput.value = "";
+
+                    if (data.session) {
+                        showStatus(
+                            "Account created successfully. Opening Spendly...",
+                            "success"
+                        );
+
+                        redirectTo(DASHBOARD_URL);
+
+                    } else {
+                        setMode("login", false);
+
+                        showStatus(
+                            "Account created! Check your email and confirm your address before signing in.",
+                            "success"
+                        );
+                    }
+                }
+
+            } catch (error) {
+                console.error(
+                    "Spendly Authentication Error:",
+                    error
+                );
+
+                showStatus(
+                    error.message ||
+                    "Authentication failed. Please try again.",
+                    "error"
+                );
+
+            } finally {
+                setLoading(false);
+            }
+        });
+
+        // ==========================================
+        // 4. CHECK EXISTING LOGIN SESSION
+        // ==========================================
+
+        async function checkLoginSession() {
+            try {
+                const { data, error } =
+                    await supabase.auth.getSession();
+
+                if (error) throw error;
+
+                if (data.session?.user) {
+                    redirectTo(DASHBOARD_URL);
+                }
+
+            } catch (error) {
+                console.error(
+                    "Spendly Login Session Error:",
+                    error
+                );
+
+                showStatus(
+                    "Could not verify your session. Please refresh the page.",
+                    "error"
                 );
             }
-
-        } catch (error) {
-            console.error("Spendly Signup Error:", error);
-
-            showStatus(error.message, true);
-
-        } finally {
-            setLoading(false);
         }
-    });
+
+        // ==========================================
+        // 5. LOGIN AUTH STATE LISTENER
+        // ==========================================
+
+        supabase.auth.onAuthStateChange((event, session) => {
+            if (
+                session?.user &&
+                (
+                    event === "SIGNED_IN" ||
+                    event === "INITIAL_SESSION"
+                )
+            ) {
+                redirectTo(DASHBOARD_URL);
+            }
+        });
+
+        checkLoginSession();
+
+        console.log(
+            "Spendly: Login authentication initialized."
+        );
+
+        return;
+    }
 
     // ==========================================
-    // 6. SIGN OUT
+    // 6. DASHBOARD SESSION CONTROLS
     // ==========================================
 
-    logoutButton.addEventListener("click", async () => {
-        setLoading(true);
-        showStatus("Signing out...");
+    const header = document.querySelector(".app-header");
 
-        try {
-            const { error } = await supabase.auth.signOut();
+    function createSessionControls(user) {
+        if (!header) return;
 
-            if (error) {
-                throw error;
+        let controls = header.querySelector(
+            ".spendly-session-controls"
+        );
+
+        if (!controls) {
+            controls = document.createElement("div");
+            controls.className = "spendly-session-controls";
+
+            const email = document.createElement("span");
+            email.className = "spendly-session-email";
+            email.id = "spendly-session-email";
+
+            const logoutButton = document.createElement("button");
+            logoutButton.type = "button";
+            logoutButton.className = "spendly-logout-button";
+            logoutButton.textContent = "Sign Out";
+
+            logoutButton.addEventListener("click", async () => {
+                if (logoutButton.disabled) return;
+
+                logoutButton.disabled = true;
+                logoutButton.textContent = "Signing out...";
+
+                try {
+                    const { error } = await supabase.auth.signOut();
+
+                    if (error) throw error;
+
+                    redirectTo(LOGIN_URL);
+
+                } catch (error) {
+                    console.error(
+                        "Spendly Logout Error:",
+                        error
+                    );
+
+                    logoutButton.disabled = false;
+                    logoutButton.textContent = "Sign Out";
+
+                    alert(
+                        error.message ||
+                        "Could not sign out. Please try again."
+                    );
+                }
+            });
+
+            controls.appendChild(email);
+            controls.appendChild(logoutButton);
+
+            header.appendChild(controls);
+        }
+
+        const emailElement = controls.querySelector(
+            "#spendly-session-email"
+        );
+
+        if (emailElement) {
+            emailElement.textContent =
+                user.email || "Signed-in user";
+        }
+    }
+
+    // ==========================================
+    // 7. HANDLE VERIFIED SESSION
+    // ==========================================
+
+    function handleSession(session) {
+        if (!session?.user) {
+            currentSession = null;
+            return;
+        }
+
+        currentSession = session;
+
+        createSessionControls(session.user);
+
+        // Reveal the dashboard after a valid session is found.
+        document.documentElement.classList.remove(
+            "spendly-auth-pending"
+        );
+
+        console.log(
+            "Spendly: Dashboard authentication verified."
+        );
+    }
+
+    // ==========================================
+    // 8. DASHBOARD AUTH STATE LISTENER
+    // ==========================================
+
+    supabase.auth.onAuthStateChange((event, session) => {
+
+        if (event === "INITIAL_SESSION") {
+            if (session?.user) {
+                handleSession(session);
+                dispatchInitialSession(session);
+            } else {
+                currentSession = null;
+                redirectTo(LOGIN_URL);
             }
 
-            showStatus("You have signed out successfully.");
-
-        } catch (error) {
-            console.error("Spendly Logout Error:", error);
-
-            showStatus(error.message, true);
-
-        } finally {
-            setLoading(false);
+            return;
         }
+
+        dispatchAuthEvent(event, session);
+
+        if (event === "SIGNED_OUT") {
+            currentSession = null;
+            redirectTo(LOGIN_URL);
+            return;
+        }
+
+        if (!session?.user) {
+            currentSession = null;
+            redirectTo(LOGIN_URL);
+            return;
+        }
+
+        handleSession(session);
     });
 
     // ==========================================
-    // 7. CHECK EXISTING SESSION
+    // 9. VERIFY DASHBOARD SESSION
     // ==========================================
 
-    async function initializeAuth() {
+    async function initializeDashboardAuth() {
         try {
             const { data, error } =
                 await supabase.auth.getSession();
 
-            if (error) {
-                throw error;
+            if (error) throw error;
+
+            if (!data.session?.user) {
+                currentSession = null;
+                redirectTo(LOGIN_URL);
+                return;
             }
 
-            updateInterface(data.session);
+            handleSession(data.session);
+            dispatchInitialSession(data.session);
 
         } catch (error) {
             console.error(
-                "Spendly Session Error:",
+                "Spendly Dashboard Auth Error:",
                 error
             );
 
-            showStatus(
-                "Could not check your login status. Please refresh.",
-                true
-            );
+            // Keep the dashboard hidden if verification fails.
+            redirectTo(LOGIN_URL);
         }
     }
 
     // ==========================================
-    // 8. LISTEN FOR AUTH CHANGES
+    // 10. PUBLIC AUTHENTICATION HELPERS
     // ==========================================
 
-    supabase.auth.onAuthStateChange(
-        (event, session) => {
-            updateInterface(session);
+    window.spendlyAuth = {
+        getCurrentUser() {
+            return currentSession?.user || null;
+        },
 
-            window.dispatchEvent(
-                new CustomEvent("spendly:auth-changed", {
-                    detail: {
-                        event,
-                        session,
-                        user: session?.user || null
-                    }
-                })
-            );
+        getCurrentSession() {
+            return currentSession;
+        },
 
-            console.log(
-                "Spendly Auth: Authentication state changed:",
-                event
-            );
+        async signOut() {
+            const { error } = await supabase.auth.signOut();
+
+            if (error) throw error;
+
+            redirectTo(LOGIN_URL);
         }
-    );
+    };
 
     // ==========================================
-    // 9. INITIALIZE
+    // 11. START AUTHENTICATION
     // ==========================================
 
-    initializeAuth();
+    initializeDashboardAuth();
 
     console.log(
-        "Spendly Authentication module loaded successfully."
+        "Spendly: Dashboard authentication initialized."
     );
 
 })();

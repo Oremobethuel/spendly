@@ -1,7 +1,6 @@
-
- // ==========================================
- // SPENDLY - SAVINGS GOALS MODULE
- // ==========================================
+// ==========================================
+// SPENDLY - SAVINGS GOALS MODULE
+// ==========================================
 
 (() => {
     "use strict";
@@ -545,7 +544,264 @@
     }
 
     // ==========================================
-    // 13. DISPLAY SAVINGS GOALS
+    // 13. SAVINGS GOALS STYLES
+    // ==========================================
+
+    function installSavingsGoalStyles() {
+        if (document.getElementById("spendly-savings-goal-styles")) {
+            return;
+        }
+
+        const style = document.createElement("style");
+        style.id = "spendly-savings-goal-styles";
+
+        style.textContent = `
+            #savings-goals-list {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+                align-items: stretch;
+                gap: 20px;
+                width: 100%;
+                margin-top: 20px;
+            }
+
+            #savings-goals-list > .empty-message {
+                grid-column: 1 / -1;
+            }
+
+            #savings-goals-list .savings-goal-card {
+                display: flex;
+                flex-direction: column;
+                align-items: stretch;
+                min-width: 0;
+                width: 100%;
+                padding: 22px;
+                gap: 0;
+                color: var(--text, #17243b);
+                background: var(--surface, #ffffff);
+                border: 1px solid var(--border, #e0e7f0);
+                border-radius: 16px;
+                box-shadow: var(--shadow-sm, 0 2px 8px rgba(16, 27, 51, .05));
+                transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+            }
+
+            #savings-goals-list .savings-goal-card:hover {
+                border-color: var(--primary, #2563eb);
+                box-shadow: var(--shadow-md, 0 8px 24px rgba(16, 27, 51, .08));
+                transform: translateY(-2px);
+            }
+
+            #savings-goals-list .savings-goal-header {
+                display: flex;
+                align-items: flex-start;
+                justify-content: space-between;
+                flex-wrap: wrap;
+                gap: 10px;
+                width: 100%;
+                margin-bottom: 18px;
+            }
+
+            #savings-goals-list .savings-goal-header h3 {
+                min-width: 0;
+                margin: 0;
+                color: var(--text-strong, var(--text, #17243b));
+                font-size: 16px;
+                font-weight: 800;
+                line-height: 1.4;
+                overflow-wrap: anywhere;
+            }
+
+            #savings-goals-list .savings-status {
+                flex: 0 0 auto;
+                display: inline-flex;
+                align-items: center;
+                padding: 5px 10px;
+                border-radius: 30px;
+                color: var(--primary, #2563eb);
+                background: var(--primary-soft, #e9f0ff);
+                font-size: 10px;
+                font-weight: 800;
+            }
+
+            #savings-goals-list .savings-status.completed {
+                color: var(--success, #15966b);
+                background: var(--success-soft, #e4f6ee);
+            }
+
+            #savings-goals-list .savings-goal-amounts {
+                display: flex;
+                align-items: flex-start;
+                justify-content: space-between;
+                flex-wrap: wrap;
+                gap: 8px 16px;
+                width: 100%;
+                margin-bottom: 13px;
+                color: var(--text, #17243b);
+                font-size: 12px;
+                font-weight: 650;
+                line-height: 1.5;
+            }
+
+            #savings-goals-list .savings-goal-amounts span {
+                min-width: 0;
+                overflow-wrap: anywhere;
+            }
+
+            #savings-goals-list .savings-progress-track {
+                width: 100%;
+                height: 9px;
+                margin: 0 0 11px;
+                overflow: hidden;
+                background: var(--surface-muted, #edf2f8);
+                border-radius: 20px;
+            }
+
+            #savings-goals-list .savings-progress-fill {
+                height: 100%;
+                min-width: 0;
+                background: linear-gradient(90deg, var(--primary, #2563eb), var(--teal, #0d9488));
+                border-radius: inherit;
+                transition: width .35s ease;
+            }
+
+            #savings-goals-list .savings-progress-text,
+            #savings-goals-list .savings-target-date,
+            #savings-goals-list .savings-remaining {
+                width: 100%;
+                margin: 0;
+                color: var(--muted, #718096);
+                font-size: 12px;
+                line-height: 1.6;
+                overflow-wrap: anywhere;
+            }
+
+            #savings-goals-list .savings-progress-text {
+                margin-bottom: 12px;
+                color: var(--primary, #2563eb);
+                font-weight: 750;
+            }
+
+            #savings-goals-list .savings-target-date {
+                margin-bottom: 9px;
+            }
+
+            #savings-goals-list .savings-remaining {
+                margin-bottom: 19px;
+                color: var(--text, #17243b);
+                font-weight: 700;
+            }
+
+            #savings-goals-list .savings-goal-actions {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                align-items: stretch;
+                gap: 10px;
+                width: 100%;
+                margin-top: auto;
+                padding-top: 2px;
+            }
+
+            #savings-goals-list .savings-goal-actions button {
+                min-width: 0;
+                min-height: 42px;
+                margin: 0;
+                padding: 10px 13px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                border: 1px solid transparent;
+                border-radius: 9px;
+                font: inherit;
+                font-size: 12px;
+                font-weight: 800;
+                line-height: 1.3;
+                cursor: pointer;
+                transition: background .2s ease, color .2s ease, border-color .2s ease, transform .2s ease, box-shadow .2s ease;
+            }
+
+            /* Primary action */
+            #savings-goals-list .savings-contribute-button {
+                grid-column: 1 / -1;
+                min-height: 46px;
+                color: #ffffff;
+                background: var(--primary, #2563eb);
+                border-color: var(--primary, #2563eb);
+                box-shadow: 0 4px 12px rgba(37, 99, 235, .18);
+            }
+
+            #savings-goals-list .savings-contribute-button:hover:not(:disabled) {
+                color: #ffffff;
+                background: var(--primary-hover, #1d4ed8);
+                border-color: var(--primary-hover, #1d4ed8);
+                transform: translateY(-1px);
+                box-shadow: 0 6px 15px rgba(37, 99, 235, .23);
+            }
+
+            /* Secondary action */
+            #savings-goals-list .savings-edit-button {
+                color: var(--text, #17243b);
+                background: var(--surface-soft, #f7f9fc);
+                border-color: var(--border-strong, #cbd5e1);
+            }
+
+            #savings-goals-list .savings-edit-button:hover:not(:disabled) {
+                color: var(--primary, #2563eb);
+                background: var(--primary-soft, #e9f0ff);
+                border-color: var(--primary, #2563eb);
+            }
+
+            /* Destructive action */
+            #savings-goals-list .savings-delete-button {
+                color: var(--danger, #dc4545);
+                background: var(--danger-soft, #fff0f0);
+                border-color: color-mix(in srgb, var(--danger, #dc4545) 38%, transparent);
+            }
+
+            #savings-goals-list .savings-delete-button:hover:not(:disabled) {
+                color: #ffffff;
+                background: var(--danger, #dc4545);
+                border-color: var(--danger, #dc4545);
+            }
+
+            #savings-goals-list .savings-goal-actions button:disabled {
+                opacity: .55;
+                cursor: not-allowed;
+                box-shadow: none;
+                transform: none;
+            }
+
+            @media (max-width: 520px) {
+                #savings-goals-list {
+                    grid-template-columns: minmax(0, 1fr);
+                    gap: 14px;
+                }
+
+                #savings-goals-list .savings-goal-card {
+                    padding: 18px;
+                }
+
+                #savings-goals-list .savings-goal-actions {
+                    gap: 9px;
+                }
+
+                #savings-goals-list .savings-goal-actions button {
+                    min-height: 42px;
+                }
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                #savings-goals-list .savings-goal-card,
+                #savings-goals-list .savings-goal-actions button {
+                    transition: none;
+                }
+            }
+        `;
+
+        document.head.appendChild(style);
+    }
+
+    // ==========================================
+    // 14. DISPLAY SAVINGS GOALS
     // ==========================================
 
     function displayGoals() {
@@ -633,7 +889,8 @@
             actions.className = "savings-goal-actions";
 
             const contributeButton = document.createElement("button");
-            contributeButton.className = "primary-button";
+            contributeButton.className =
+                "primary-button savings-contribute-button";
             contributeButton.textContent = completed
                 ? "Completed"
                 : "Add Contribution";
@@ -644,7 +901,7 @@
             });
 
             const editButton = document.createElement("button");
-            editButton.className = "edit-button";
+            editButton.className = "edit-button savings-edit-button";
             editButton.textContent = "Edit";
 
             editButton.addEventListener("click", () => {
@@ -652,7 +909,7 @@
             });
 
             const deleteButton = document.createElement("button");
-            deleteButton.className = "delete-button";
+            deleteButton.className = "delete-button savings-delete-button";
             deleteButton.textContent = "Delete";
 
             deleteButton.addEventListener("click", () => {
@@ -680,9 +937,10 @@
     }
 
     // ==========================================
-    // 14. INITIALIZE
+    // 15. INITIALIZE
     // ==========================================
 
+    installSavingsGoalStyles();
     loadGoals();
     displayGoals();
     initializeCloudSync();

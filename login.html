@@ -1,0 +1,556 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101d35">
+    <meta name="description" content="Sign in to Spendly and take control of your finances.">
+
+    <title>Sign In | SPENDLY.</title>
+
+    <style>
+        :root {
+            color-scheme: light;
+            --background: #f2f5fa;
+            --surface: #ffffff;
+            --text: #15243b;
+            --muted: #718096;
+            --border: #e0e7f0;
+            --primary: #1769ff;
+            --primary-hover: #0754df;
+            --input: #f8fafd;
+            --shadow: 0 24px 70px rgba(20, 40, 75, 0.10);
+        }
+
+        [data-theme="dark"] {
+            color-scheme: dark;
+            --background: #0b1425;
+            --surface: #142139;
+            --text: #f1f5fb;
+            --muted: #9aabc2;
+            --border: #2b3b55;
+            --primary: #4386ff;
+            --primary-hover: #67a0ff;
+            --input: #101c30;
+            --shadow: 0 24px 70px rgba(0, 0, 0, 0.25);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            background: var(--background);
+            color: var(--text);
+            font-family: Inter, "Segoe UI", sans-serif;
+            display: flex;
+            flex-direction: column;
+            transition: background 0.25s, color 0.25s;
+        }
+
+        button, input {
+            font: inherit;
+        }
+
+        .topbar {
+            width: 100%;
+            max-width: 1250px;
+            margin: 0 auto;
+            padding: 28px 5%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand {
+            font-size: 27px;
+            font-weight: 850;
+            letter-spacing: -1.5px;
+        }
+
+        .brand span {
+            color: var(--primary);
+        }
+
+        .theme-toggle {
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            border-radius: 50px;
+            padding: 10px 15px;
+            cursor: pointer;
+        }
+
+        .main {
+            flex: 1;
+            width: 100%;
+            max-width: 1250px;
+            margin: 0 auto;
+            padding: 25px 5% 55px;
+            display: grid;
+            grid-template-columns: 1fr 440px;
+            align-items: center;
+            gap: 75px;
+        }
+
+        .intro {
+            max-width: 550px;
+        }
+
+        .eyebrow {
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            margin-bottom: 22px;
+        }
+
+        .intro h1 {
+            font-size: clamp(42px, 5.5vw, 68px);
+            line-height: 1.06;
+            letter-spacing: -3px;
+            margin-bottom: 23px;
+        }
+
+        .intro h1 span {
+            color: var(--primary);
+        }
+
+        .intro > p {
+            color: var(--muted);
+            font-size: 17px;
+            line-height: 1.8;
+            max-width: 460px;
+        }
+
+        .feature-list {
+            display: grid;
+            gap: 18px;
+            margin-top: 38px;
+        }
+
+        .feature {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .feature-icon {
+            width: 38px;
+            height: 38px;
+            display: grid;
+            place-items: center;
+            background: rgba(23, 105, 255, 0.10);
+            color: var(--primary);
+            border-radius: 11px;
+            font-size: 17px;
+        }
+
+        .auth-card {
+            width: 100%;
+            padding: 36px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            box-shadow: var(--shadow);
+        }
+
+        .auth-heading {
+            margin-bottom: 28px;
+        }
+
+        .auth-heading h2 {
+            font-size: 27px;
+            letter-spacing: -0.8px;
+            margin-bottom: 9px;
+        }
+
+        .auth-heading p {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .auth-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5px;
+            padding: 5px;
+            margin-bottom: 25px;
+            background: var(--input);
+            border-radius: 11px;
+        }
+
+        .auth-tab {
+            border: 0;
+            padding: 11px;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--muted);
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .auth-tab.active {
+            background: var(--surface);
+            color: var(--primary);
+            box-shadow: 0 2px 8px rgba(20, 40, 75, 0.08);
+        }
+
+        .form-group {
+            margin-bottom: 19px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 9px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px 15px;
+            background: var(--input);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            outline: none;
+            color: var(--text);
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .form-group input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(23, 105, 255, 0.12);
+        }
+
+        .password-hint {
+            margin-top: 8px;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .submit-button {
+            width: 100%;
+            padding: 15px;
+            margin-top: 8px;
+            border: 0;
+            border-radius: 10px;
+            background: var(--primary);
+            color: white;
+            font-weight: 800;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.2s;
+        }
+
+        .submit-button:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .submit-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .auth-status {
+            min-height: 22px;
+            margin-top: 18px;
+            font-size: 13px;
+            line-height: 1.6;
+            color: var(--muted);
+        }
+
+        .auth-status.error {
+            color: #dc4545;
+        }
+
+        .auth-status.success {
+            color: #11966b;
+        }
+
+        .security-note {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            margin-top: 24px;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        footer {
+            padding: 20px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        @media (max-width: 850px) {
+            .main {
+                grid-template-columns: 1fr;
+                gap: 35px;
+                max-width: 550px;
+            }
+
+            .intro {
+                text-align: center;
+                margin: 0 auto;
+            }
+
+            .intro h1 {
+                font-size: 45px;
+            }
+
+            .intro > p {
+                margin: 0 auto;
+            }
+
+            .feature-list {
+                display: none;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .topbar {
+                padding: 22px 6%;
+            }
+
+            .main {
+                padding: 15px 6% 35px;
+            }
+
+            .intro h1 {
+                font-size: 38px;
+                letter-spacing: -2px;
+            }
+
+            .intro > p {
+                font-size: 14px;
+            }
+
+            .auth-card {
+                padding: 25px 20px;
+                border-radius: 17px;
+            }
+
+            .auth-heading h2 {
+                font-size: 23px;
+            }
+        }
+    </style>
+
+    <!-- Supabase and authentication scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <script src="supabase-config.js" defer></script>
+    <script src="supabase-client.js" defer></script>
+    <script src="auth.js" defer></script>
+</head>
+
+<body>
+
+    <header class="topbar">
+        <div class="brand">SPENDLY<span>.</span></div>
+
+        <button
+            type="button"
+            class="theme-toggle"
+            id="theme-toggle"
+            aria-label="Toggle colour theme"
+        >
+            ◐ Theme
+        </button>
+    </header>
+
+    <main class="main">
+
+        <section class="intro">
+            <div class="eyebrow">PERSONAL FINANCIAL MANAGEMENT</div>
+
+            <h1>
+                Bold.<br>
+                Intelligent.<br>
+                <span>In control.</span>
+            </h1>
+
+            <p>
+                Take charge of your money with a smarter way to
+                track spending, manage budgets and build your
+                financial future.
+            </p>
+
+            <div class="feature-list">
+                <div class="feature">
+                    <span class="feature-icon">↗</span>
+                    Track your financial activity
+                </div>
+
+                <div class="feature">
+                    <span class="feature-icon">◈</span>
+                    Manage accounts and savings goals
+                </div>
+
+                <div class="feature">
+                    <span class="feature-icon">▥</span>
+                    Understand your spending patterns
+                </div>
+            </div>
+        </section>
+
+        <section class="auth-card">
+
+            <div class="auth-heading">
+                <h2 id="auth-heading">Welcome back</h2>
+                <p id="auth-description">
+                    Sign in to continue to your Spendly dashboard.
+                </p>
+            </div>
+
+            <div class="auth-tabs">
+                <button
+                    type="button"
+                    class="auth-tab active"
+                    id="login-tab"
+                >
+                    Sign In
+                </button>
+
+                <button
+                    type="button"
+                    class="auth-tab"
+                    id="signup-tab"
+                >
+                    Create Account
+                </button>
+            </div>
+
+            <form id="spendly-auth-form">
+
+                <div class="form-group">
+                    <label for="spendly-auth-email">Email address</label>
+
+                    <input
+                        type="email"
+                        id="spendly-auth-email"
+                        placeholder="you@example.com"
+                        autocomplete="email"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="spendly-auth-password">Password</label>
+
+                    <input
+                        type="password"
+                        id="spendly-auth-password"
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        minlength="6"
+                        required
+                    >
+
+                    <p class="password-hint">
+                        Password must contain at least 6 characters.
+                    </p>
+                </div>
+
+                <button
+                    type="submit"
+                    class="submit-button"
+                    id="spendly-login-button"
+                >
+                    Sign In to Spendly
+                </button>
+
+            </form>
+
+            <p
+                id="spendly-auth-status"
+                class="auth-status"
+                role="status"
+                aria-live="polite"
+            ></p>
+
+            <div class="security-note">
+                <span>◆</span>
+                Your financial information is private and protected.
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        SPENDLY. &copy; 2026. Bold. Intelligent. In control.
+    </footer>
+
+    <script>
+        (() => {
+            "use strict";
+
+            const root = document.documentElement;
+            const toggle = document.getElementById("theme-toggle");
+
+            const savedTheme = localStorage.getItem("spendlyTheme");
+            const prefersDark = window.matchMedia &&
+                window.matchMedia("(prefers-color-scheme: dark)").matches;
+
+            const theme = savedTheme || (prefersDark ? "dark" : "light");
+
+            root.dataset.theme = theme;
+
+            toggle.addEventListener("click", () => {
+                const nextTheme =
+                    root.dataset.theme === "dark" ? "light" : "dark";
+
+                root.dataset.theme = nextTheme;
+                localStorage.setItem("spendlyTheme", nextTheme);
+            });
+
+            const loginTab = document.getElementById("login-tab");
+            const signupTab = document.getElementById("signup-tab");
+            const heading = document.getElementById("auth-heading");
+            const description = document.getElementById("auth-description");
+            const submitButton = document.getElementById("spendly-login-button");
+            const password = document.getElementById("spendly-auth-password");
+
+            function setMode(mode) {
+                const signup = mode === "signup";
+
+                loginTab.classList.toggle("active", !signup);
+                signupTab.classList.toggle("active", signup);
+
+                heading.textContent = signup
+                    ? "Create your account"
+                    : "Welcome back";
+
+                description.textContent = signup
+                    ? "Create your account and start managing your money."
+                    : "Sign in to continue to your Spendly dashboard.";
+
+                submitButton.textContent = signup
+                    ? "Create Spendly Account"
+                    : "Sign In to Spendly";
+
+                password.autocomplete = signup
+                    ? "new-password"
+                    : "current-password";
+
+                document.getElementById("spendly-auth-form").dataset.mode = mode;
+            }
+
+            loginTab.addEventListener("click", () => setMode("login"));
+            signupTab.addEventListener("click", () => setMode("signup"));
+        })();
+    </script>
+
+</body>
+</html>

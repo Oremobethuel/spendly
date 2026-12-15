@@ -6,68 +6,93 @@
 (() => {
     "use strict";
 
-    if (!window.supabase) {
-        console.error("Spendly: Supabase library could not be loaded.");
-        return;
-    }
+    // --------------------------------------
+    // 1. READ CONFIGURATION
+    // --------------------------------------
 
     const config = window.SPENDLY_CONFIG;
+
+    if (!window.supabase) {
+        console.error("Spendly: Supabase library is unavailable.");
+        return;
+    }
 
     if (!config || !config.url || !config.publishableKey) {
         console.error("Spendly: Supabase configuration is missing.");
         return;
     }
 
-    try {
-        window.spendlySupabase = window.supabase.createClient(
-            config.url,
-            config.publishableKey
-        );
+    // --------------------------------------
+    // 2. INITIALIZE SUPABASE
+    // --------------------------------------
 
+    window.spendlySupabase = window.supabase.createClient(
+        config.url,
+        config.publishableKey
+    );
+
+    console.log("Spendly: Supabase client initialized.");
+
+    // --------------------------------------
+    // 3. DETECT LOGIN PAGE
+    // --------------------------------------
+
+    const isLoginPage = Boolean(
+        document.getElementById("spendly-auth-form")
+    );
+
+    if (isLoginPage) {
         console.log(
-            "Spendly: Supabase client initialized successfully."
+            "Spendly: Login page detected. Dashboard modules skipped."
         );
 
-        const scripts = [
-            "supabase-data.js",
-            "budgets-cloud.js",
-            "recurring-cloud.js",
-            "transactions-cloud.js",
-            "cloud-test.js"
-        ];
+        return;
+    }
 
-        function loadNextScript(index) {
-            if (index >= scripts.length) {
-                return;
-            }
+    // --------------------------------------
+    // 4. LOAD PRODUCTION CLOUD MODULES
+    // --------------------------------------
 
-            const script = document.createElement("script");
-            script.src = scripts[index];
+    // Developer testing interface intentionally excluded.
+    // Core cloud functionality remains enabled.
 
-            script.onload = () => {
-                console.log(
-                    "Spendly: " + scripts[index] +
-                    " loaded successfully."
-                );
+    const cloudModules = [
+        "supabase-data.js",
+        "budgets-cloud.js",
+        "recurring-cloud.js",
+        "transactions-cloud.js"
+    ];
 
-                loadNextScript(index + 1);
-            };
+    function loadModule(index) {
+        if (index >= cloudModules.length) {
+            console.log(
+                "Spendly: All production cloud modules loaded successfully."
+            );
 
-            script.onerror = () => {
-                console.error(
-                    "Spendly: Failed to load " + scripts[index]
-                );
-            };
-
-            document.head.appendChild(script);
+            return;
         }
 
-        loadNextScript(0);
+        const script = document.createElement("script");
 
-    } catch (error) {
-        console.error(
-            "Spendly: Supabase initialization failed:",
-            error
-        );
+        script.src = cloudModules[index];
+
+        script.onload = () => {
+            console.log(
+                `Spendly: Loaded ${cloudModules[index]}`
+            );
+
+            loadModule(index + 1);
+        };
+
+        script.onerror = () => {
+            console.error(
+                `Spendly: Failed to load ${cloudModules[index]}`
+            );
+        };
+
+        document.body.appendChild(script);
     }
+
+    loadModule(0);
+
 })();

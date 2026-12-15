@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,7 +9,26 @@
 
     <title>Spendly | Personal Finance</title>
 
+    <!-- KEEP DASHBOARD HIDDEN UNTIL AUTHENTICATION IS VERIFIED -->
+    <script>
+        document.documentElement.classList.add("spendly-auth-pending");
+    </script>
+
     <link rel="stylesheet" href="style.css">
+
+    <style>
+        html.spendly-auth-pending .app-container {
+            visibility: hidden !important;
+        }
+
+        html.spendly-auth-pending body {
+            background: #edf6ff;
+        }
+
+        html.spendly-auth-pending .app-container {
+            opacity: 0;
+        }
+    </style>
 
     <!-- CHARTS -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.1/dist/chart.umd.min.js"></script>
@@ -905,6 +925,23 @@
     </footer>
 
 </div>
+
+<!-- REVEAL DASHBOARD ONLY AFTER AUTHENTICATION CONFIRMATION -->
+<script>
+    (() => {
+        "use strict";
+
+        document.addEventListener("spendly:auth-changed", (event) => {
+            const session = event.detail && event.detail.session;
+
+            if (session && session.user) {
+                document.documentElement.classList.remove(
+                    "spendly-auth-pending"
+                );
+            }
+        });
+    })();
+</script>
 
 </body>
 </html>
