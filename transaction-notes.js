@@ -24,6 +24,8 @@
     let currentUserId = null;
     let isLoadingCloudNotes = false;
     let noteSyncQueue = Promise.resolve();
+    let notesRealtimeChannel = null;
+    let authRequestNumber = 0;
 
     // ==========================================
     // 1. LOCAL STORAGE
@@ -82,7 +84,7 @@
     }
 
     // ==========================================
-    // 2. SUPABASE AUTHENTICATION
+    // 2. AUTHENTICATION AND LOCAL BACKUPS
     // ==========================================
 
     async function getAuthenticatedUser() {
@@ -150,8 +152,179 @@
         }
     }
 
+    function stopNotesRealtime() {
+        if (!supabase || !notesRealtimeChannel) {
+            return;
+        }
+
+        supabase.removeChannel(notesRealtimeChannel);
+        notesRealtimeChannel = null;
+    }
+
     // ==========================================
-    // 3. LOAD NOTES FROM SUPABASE
+    // 3. SAVE A NOTE TO SUPABASE
+    // ==========================================
+
+    async function saveNoteToCloud(userId, transactionId, noteText) {
+        if (!supabase || !userId || !transactionId) {
+            return false;
+        }
+
+        const user = await getAuthenticatedUser();
+
+        if (!user || user.id !== userId) {
+            return false;
+        }
+
+        if (noteText) {
+            const transaction = loadTransactions().find(item => {
+                return item.id === transactionId;
+            });
+
+            if (!transaction) {
+                console.warn(
+                    "Spendly Notes: Transaction not found locally:",
+                    transactionId
+                );
+
+                return false;
+            }
+
+            const transactionCloud = window.spendlyTransactionsCloud;
+
+            if (
+                !transactionCloud ||
+                typeof transactionCloud.saveTransaction !== "function"
+            ) {
+                console.warn(
+                    "Spendly Notes: Transaction cloud service is unavailable."
+                );
+
+                return false;
+            }
+
+            // Ensure the parent transaction exists in Supabase first.
+            await transactionCloud.saveTransaction(transaction);
+
+            const { error } = await supabase
+                .from("transaction_notes")
+                .upsert(
+                    {
+                        transaction_id: transactionId,
+                        user_id: userId,
+                        note: noteText,
+                        updated_at: new Date().toISOString()
+                    },
+                    {
+                        onConflict: "transaction_id"
+                    }
+                );
+
+            if (error) {
+                throw error;
+            }
+
+            console.log(
+                "Spendly Notes: Cloud note saved.",
+                transactionId
+            );
+
+        } else {
+            const { error } = await supabase
+                .from("transaction_notes")
+                .delete()
+                .eq("transaction_id", transactionId)
+                .eq("user_id", userId);
+
+            if (error) {
+                throw error;
+            }
+
+            console.log(
+                "Spendly Notes: Cloud note deleted.",
+                transactionId
+            );
+        }
+
+        return true;
+    }
+
+    // ==========================================
+    // 4. MIGRATE LOCAL-ONLY NOTES
+    // ==========================================
+
+    async function migrateLocalNotes(userId, cloudNotes) {
+        const localNotes = loadNotes();
+        const transactions = loadTransactions();
+
+        let uploaded = 0;
+        let alreadyInCloud = 0;
+        let skipped = 0;
+
+        for (const [transactionId, noteText] of Object.entries(localNotes)) {
+            if (
+                typeof noteText !== "string" ||
+                !noteText.trim()
+            ) {
+                continue;
+            }
+
+            // Cloud version wins if the note already exists there.
+            if (Object.prototype.hasOwnProperty.call(
+                cloudNotes,
+                transactionId
+            )) {
+                alreadyInCloud++;
+                continue;
+            }
+
+            const transactionExists = transactions.some(transaction => {
+                return transaction.id === transactionId;
+            });
+
+            if (!transactionExists) {
+                skipped++;
+                console.warn(
+                    "Spendly Notes: Skipping note without a local transaction:",
+                    transactionId
+                );
+                continue;
+            }
+
+            try {
+                const saved = await saveNoteToCloud(
+                    userId,
+                    transactionId,
+                    noteText.trim()
+                );
+
+                if (saved) {
+                    cloudNotes[transactionId] = noteText.trim();
+                    uploaded++;
+                } else {
+                    skipped++;
+                }
+
+            } catch (error) {
+                skipped++;
+
+                console.error(
+                    "Spendly Notes: Could not migrate local note:",
+                    transactionId,
+                    error
+                );
+            }
+        }
+
+        return {
+            uploaded,
+            alreadyInCloud,
+            skipped
+        };
+    }
+
+    // ==========================================
+    // 5. LOAD CLOUD NOTES
     // ==========================================
 
     async function loadCloudNotes(userId) {
@@ -174,17 +347,32 @@
             const cloudNotes = {};
 
             (data || []).forEach(record => {
-                if (record.transaction_id && record.note) {
+                if (
+                    record.transaction_id &&
+                    typeof record.note === "string" &&
+                    record.note.trim()
+                ) {
                     cloudNotes[record.transaction_id] = record.note;
                 }
             });
 
-            localStorage.setItem(
-                NOTES_STORAGE_KEY,
-                JSON.stringify(cloudNotes)
+            // Upload local notes that do not yet exist in the cloud.
+            const migration = await migrateLocalNotes(
+                userId,
+                cloudNotes
             );
 
+            // Cloud notes take priority when the same note exists in both.
+            if (!saveNotes(cloudNotes)) {
+                throw new Error("Could not save downloaded cloud notes locally.");
+            }
+
             decorateTransactions();
+
+            console.log(
+                "Spendly Notes: Cloud synchronisation completed.",
+                migration
+            );
 
             console.log(
                 "Spendly Notes: Loaded " +
@@ -198,94 +386,93 @@
                 error
             );
 
+            // Do not replace local notes when cloud loading fails.
+
         } finally {
             isLoadingCloudNotes = false;
         }
     }
 
     // ==========================================
-    // 4. SAVE OR DELETE NOTES IN SUPABASE
+    // 6. REALTIME CLOUD UPDATES
+    // ==========================================
+
+    function subscribeToNotesRealtime(userId) {
+        if (!supabase || !userId) {
+            return;
+        }
+
+        stopNotesRealtime();
+
+        notesRealtimeChannel = supabase
+            .channel("spendly-transaction-notes-" + userId)
+            .on(
+                "postgres_changes",
+                {
+                    event: "*",
+                    schema: "public",
+                    table: "transaction_notes",
+                    filter: "user_id=eq." + userId
+                },
+                payload => {
+                    if (currentUserId !== userId) {
+                        return;
+                    }
+
+                    const record = payload.new && payload.new.transaction_id
+                        ? payload.new
+                        : payload.old;
+
+                    if (!record || !record.transaction_id) {
+                        return;
+                    }
+
+                    const notes = loadNotes();
+
+                    if (
+                        payload.eventType === "DELETE" ||
+                        !payload.new ||
+                        !payload.new.note
+                    ) {
+                        delete notes[record.transaction_id];
+                    } else {
+                        notes[record.transaction_id] = payload.new.note;
+                    }
+
+                    saveNotes(notes);
+                    decorateTransactions();
+
+                    console.log(
+                        "Spendly Notes: Realtime update received.",
+                        record.transaction_id
+                    );
+                }
+            )
+            .subscribe(status => {
+                console.log(
+                    "Spendly Notes: Realtime status:",
+                    status
+                );
+            });
+    }
+
+    // ==========================================
+    // 7. QUEUED NOTE SYNCHRONISATION
     // ==========================================
 
     async function syncNoteToCloud(transactionId, noteText) {
-        if (!supabase || !currentUserId || isLoadingCloudNotes) {
+        const userId = currentUserId;
+
+        if (!supabase || !userId || isLoadingCloudNotes) {
             return;
         }
 
         try {
-            const user = await getAuthenticatedUser();
-
-            if (!user || user.id !== currentUserId) {
-                return;
-            }
-
-            if (noteText) {
-                // Make sure the parent transaction exists in Supabase.
-                const transaction = loadTransactions().find(item => {
-                    return item.id === transactionId;
-                });
-
-                if (!transaction) {
-                    console.warn(
-                        "Spendly Notes: Transaction not found locally:",
-                        transactionId
-                    );
-                    return;
-                }
-
-                if (
-                    !window.spendlyTransactionsCloud ||
-                    typeof window.spendlyTransactionsCloud.saveTransaction !== "function"
-                ) {
-                    console.warn(
-                        "Spendly Notes: Transaction cloud service is unavailable."
-                    );
-                    return;
-                }
-
-                await window.spendlyTransactionsCloud.saveTransaction(
-                    transaction
-                );
-
-                const { error } = await supabase
-                    .from("transaction_notes")
-                    .upsert(
-                        {
-                            transaction_id: transactionId,
-                            user_id: user.id,
-                            note: noteText,
-                            updated_at: new Date().toISOString()
-                        },
-                        {
-                            onConflict: "transaction_id"
-                        }
-                    );
-
-                if (error) {
-                    throw error;
-                }
-
-                console.log(
-                    "Spendly Notes: Cloud note saved.",
-                    transactionId
-                );
-
-            } else {
-                const { error } = await supabase
-                    .from("transaction_notes")
-                    .delete()
-                    .eq("transaction_id", transactionId)
-                    .eq("user_id", user.id);
-
-                if (error) {
-                    throw error;
-                }
-
-                console.log(
-                    "Spendly Notes: Cloud note deleted.",
-                    transactionId
-                );
-            }
+            await saveNoteToCloud(
+                userId,
+                transactionId,
+                noteText
+            );
 
         } catch (error) {
             console.error(
@@ -313,15 +500,19 @@
     }
 
     // ==========================================
-    // 5. HANDLE LOGIN AND LOGOUT
+    // 8. HANDLE LOGIN AND LOGOUT
     // ==========================================
 
     async function handleAuthentication(session) {
+        const requestNumber = ++authRequestNumber;
+
         const user = session && session.user
             ? session.user
             : null;
 
         if (!user) {
+            stopNotesRealtime();
+
             if (currentUserId) {
                 restoreLocalNotes(currentUserId);
             }
@@ -332,6 +523,7 @@
         }
 
         if (currentUserId && currentUserId !== user.id) {
+            stopNotesRealtime();
             restoreLocalNotes(currentUserId);
         }
 
@@ -347,6 +539,16 @@
         }
 
         await loadCloudNotes(user.id);
+
+        // Ignore an older login request if the user changed meanwhile.
+        if (
+            requestNumber !== authRequestNumber ||
+            currentUserId !== user.id
+        ) {
+            return;
+        }
+
+        subscribeToNotesRealtime(user.id);
     }
 
     window.addEventListener("spendly:auth-changed", event => {
@@ -383,7 +585,7 @@
     }
 
     // ==========================================
-    // 6. CREATE TRANSACTION NOTES FIELD
+    // 9. CREATE THE NOTES FIELD
     // ==========================================
 
     function createNotesField() {
@@ -427,7 +629,7 @@
     const notesInput = document.getElementById("transaction-notes");
 
     // ==========================================
-    // 7. CAPTURE NOTES WHEN ADDING TRANSACTIONS
+    // 10. CAPTURE NOTES WHEN ADDING TRANSACTIONS
     // ==========================================
 
     let previousTransactionIds = new Set();
@@ -466,13 +668,17 @@
             }
         }
 
-        pendingNotes = "";
+        if (notesInput) {
+            notesInput.value = "";
+        }
 
+        pendingNotes = "";
         decorateTransactions();
+
     });
 
     // ==========================================
-    // 8. DISPLAY NOTES ON TRANSACTION CARDS
+    // 11. DISPLAY NOTES ON TRANSACTION CARDS
     // ==========================================
 
     function decorateTransactions() {
@@ -505,7 +711,7 @@
                         details.appendChild(noteElement);
                     }
 
-                    noteElement.textContent = `Note: ${noteText}`;
+                    noteElement.textContent = "Note: " + noteText;
 
                 } else if (noteElement) {
                     noteElement.remove();
@@ -539,7 +745,7 @@
     }
 
     // ==========================================
-    // 9. ADD, EDIT OR DELETE A TRANSACTION NOTE
+    // 12. ADD, EDIT OR DELETE A TRANSACTION NOTE
     // ==========================================
 
     function editTransactionNote(transactionId) {
@@ -575,7 +781,7 @@
     }
 
     // ==========================================
-    // 10. WATCH FOR TRANSACTION CARD CHANGES
+    // 13. WATCH FOR TRANSACTION CARD CHANGES
     // ==========================================
 
     const observer = new MutationObserver(() => {
@@ -587,7 +793,7 @@
     });
 
     // ==========================================
-    // 11. INITIAL DISPLAY
+    // 14. INITIAL DISPLAY
     // ==========================================
 
     decorateTransactions();

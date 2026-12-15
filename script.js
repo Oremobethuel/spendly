@@ -1,7 +1,7 @@
 
- // ==========================================
- // SPENDLY - PERSONAL FINANCE TRACKER
- // ==========================================
+// ==========================================
+// SPENDLY - PERSONAL FINANCE TRACKER
+// ==========================================
 
 const STORAGE_KEY = "spendlyTransactions";
 const BUDGET_STORAGE_KEY = "spendlyBudgets";
@@ -25,9 +25,29 @@ const chartColors = [
     "#6366F1", "#8B5CF6", "#F59E0B", "#EC4899", "#64748B"
 ];
 
-const chartTextColor = "#334155";
-const chartMutedColor = "#64748B";
-const chartGridColor = "#E2E8F0";
+// ==========================================
+// DYNAMIC CHART THEME COLORS
+// ==========================================
+
+function getChartTheme() {
+    const isDark =
+        document.documentElement.getAttribute("data-theme") === "dark";
+
+    return {
+        text: isDark ? "#F4F4F5" : "#252525",
+        muted: isDark ? "#D1D5DB" : "#52525B",
+
+        grid: isDark
+            ? "rgba(255, 255, 255, 0.24)"
+            : "rgba(15, 23, 42, 0.16)",
+
+        surface: isDark ? "#18181B" : "#FFFFFF",
+
+        tooltipBackground: isDark ? "#27272A" : "#FFFFFF",
+        tooltipText: isDark ? "#FFFFFF" : "#18181B",
+        tooltipBorder: isDark ? "#52525B" : "#D4D4D8"
+    };
+}
 
 let transactions = [];
 let budgets = {};
@@ -1304,9 +1324,6 @@ function editRecurringTransaction(id) {
     rule.frequency = frequency;
     rule.nextDueDate = nextDueDate;
 
-    // If the user changes the next due date, use its day
-    // as the new monthly schedule anchor.
-    // Otherwise preserve the existing monthly anchor.
     if (nextDueDate !== oldNextDueDate || !rule.anchorDay) {
         rule.anchorDay = Number(nextDueDate.slice(8, 10));
     }
@@ -1575,7 +1592,12 @@ reportMonthInput.addEventListener("change", updateMonthlyReport);
 // 16. CHARTS
 // ==========================================
 
+// ------------------------------------------
+// EXPENSES BY CATEGORY
+// ------------------------------------------
+
 function updateCategoryChart() {
+    const chartTheme = getChartTheme();
     const totals = {};
 
     transactions.forEach(transaction => {
@@ -1605,9 +1627,9 @@ function updateCategoryChart() {
 
                     backgroundColor: labels.length
                         ? chartColors
-                        : ["#CBD5E1"],
+                        : ["#52525B"],
 
-                    borderColor: "#FFFFFF",
+                    borderColor: chartTheme.surface,
                     borderWidth: 4,
                     hoverOffset: 10,
                     borderRadius: 5,
@@ -1645,28 +1667,40 @@ function updateCategoryChart() {
                         position: "bottom",
 
                         labels: {
-                            color: chartTextColor,
-                            padding: 18,
+                            color: chartTheme.text,
+                            padding: 20,
                             usePointStyle: true,
                             pointStyle: "circle",
-                            boxWidth: 9,
-                            boxHeight: 9,
+                            boxWidth: 11,
+                            boxHeight: 11,
 
                             font: {
-                                size: 12,
-                                weight: "600"
+                                size: 14,
+                                weight: "700"
                             }
                         }
                     },
 
                     tooltip: {
                         enabled: labels.length > 0,
-                        backgroundColor: "#0F172A",
-                        titleColor: "#FFFFFF",
-                        bodyColor: "#E2E8F0",
-                        padding: 12,
-                        cornerRadius: 8,
+                        backgroundColor: chartTheme.tooltipBackground,
+                        titleColor: chartTheme.tooltipText,
+                        bodyColor: chartTheme.tooltipText,
+                        borderColor: chartTheme.tooltipBorder,
+                        borderWidth: 1,
+                        padding: 14,
+                        cornerRadius: 9,
                         displayColors: true,
+
+                        titleFont: {
+                            size: 14,
+                            weight: "700"
+                        },
+
+                        bodyFont: {
+                            size: 13,
+                            weight: "600"
+                        },
 
                         callbacks: {
                             label: context =>
@@ -1679,7 +1713,12 @@ function updateCategoryChart() {
     );
 }
 
+// ------------------------------------------
+// MONTHLY OVERVIEW
+// ------------------------------------------
+
 function updateMonthlyChart() {
+    const chartTheme = getChartTheme();
     const months = [];
 
     for (let i = 5; i >= 0; i--) {
@@ -1737,7 +1776,7 @@ function updateMonthlyChart() {
                         label: "Income",
                         data: incomeData,
                         backgroundColor: "#0EA5E9",
-                        hoverBackgroundColor: "#0284C7",
+                        hoverBackgroundColor: "#38BDF8",
                         borderRadius: 7,
                         borderSkipped: false,
                         maxBarThickness: 38,
@@ -1749,7 +1788,7 @@ function updateMonthlyChart() {
                         label: "Expenses",
                         data: expenseData,
                         backgroundColor: "#F97316",
-                        hoverBackgroundColor: "#EA580C",
+                        hoverBackgroundColor: "#FB923C",
                         borderRadius: 7,
                         borderSkipped: false,
                         maxBarThickness: 38,
@@ -1784,12 +1823,12 @@ function updateMonthlyChart() {
                 scales: {
                     x: {
                         ticks: {
-                            color: chartTextColor,
+                            color: chartTheme.text,
                             padding: 10,
 
                             font: {
-                                size: 11,
-                                weight: "600"
+                                size: 13,
+                                weight: "700"
                             }
                         },
 
@@ -1806,13 +1845,13 @@ function updateMonthlyChart() {
                         beginAtZero: true,
 
                         ticks: {
-                            color: chartMutedColor,
+                            color: chartTheme.muted,
                             padding: 10,
                             maxTicksLimit: 6,
 
                             font: {
-                                size: 11,
-                                weight: "500"
+                                size: 13,
+                                weight: "700"
                             },
 
                             callback: value => {
@@ -1827,13 +1866,14 @@ function updateMonthlyChart() {
                         },
 
                         grid: {
-                            color: chartGridColor,
-                            drawTicks: false
+                            color: chartTheme.grid,
+                            drawTicks: false,
+                            lineWidth: 1.2,
+                            borderDash: [5, 5]
                         },
 
                         border: {
-                            display: false,
-                            dash: [4, 4]
+                            display: false
                         }
                     }
                 },
@@ -1844,26 +1884,38 @@ function updateMonthlyChart() {
                         align: "end",
 
                         labels: {
-                            color: chartTextColor,
-                            padding: 18,
+                            color: chartTheme.text,
+                            padding: 20,
                             usePointStyle: true,
                             pointStyle: "circle",
-                            boxWidth: 9,
-                            boxHeight: 9,
+                            boxWidth: 11,
+                            boxHeight: 11,
 
                             font: {
-                                size: 12,
-                                weight: "600"
+                                size: 14,
+                                weight: "700"
                             }
                         }
                     },
 
                     tooltip: {
-                        backgroundColor: "#0F172A",
-                        titleColor: "#FFFFFF",
-                        bodyColor: "#E2E8F0",
-                        padding: 12,
-                        cornerRadius: 8,
+                        backgroundColor: chartTheme.tooltipBackground,
+                        titleColor: chartTheme.tooltipText,
+                        bodyColor: chartTheme.tooltipText,
+                        borderColor: chartTheme.tooltipBorder,
+                        borderWidth: 1,
+                        padding: 14,
+                        cornerRadius: 9,
+
+                        titleFont: {
+                            size: 14,
+                            weight: "700"
+                        },
+
+                        bodyFont: {
+                            size: 13,
+                            weight: "600"
+                        },
 
                         callbacks: {
                             label: context =>
@@ -1890,4 +1942,24 @@ function refreshDashboard() {
     updateMonthlyChart();
 }
 
+// ==========================================
+// AUTOMATIC CHART THEME UPDATES
+// ==========================================
+
 refreshDashboard();
+
+const chartThemeObserver = new MutationObserver(mutations => {
+    const themeChanged = mutations.some(mutation => {
+        return mutation.attributeName === "data-theme";
+    });
+
+    if (!themeChanged) return;
+
+    updateCategoryChart();
+    updateMonthlyChart();
+});
+
+chartThemeObserver.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-theme"]
+});

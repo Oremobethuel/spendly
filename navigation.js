@@ -3,7 +3,7 @@
     "use strict";
 
     // ======================================
-    // SPENDLY — PROFESSIONAL NAVIGATION
+    // SPENDLY — MATTE BLACK NAVIGATION
     // ======================================
 
     const items = [
@@ -37,7 +37,10 @@
     };
 
     function createIcon(name, className = "") {
-        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        const svg = document.createElementNS(
+            "http://www.w3.org/2000/svg",
+            "svg"
+        );
 
         svg.setAttribute("viewBox", "0 0 24 24");
         svg.setAttribute("width", "20");
@@ -49,9 +52,15 @@
         svg.setAttribute("stroke-linejoin", "round");
         svg.setAttribute("aria-hidden", "true");
 
-        if (className) svg.setAttribute("class", className);
+        if (className) {
+            svg.setAttribute("class", className);
+        }
 
-        const group = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        const group = document.createElementNS(
+            "http://www.w3.org/2000/svg",
+            "g"
+        );
+
         group.innerHTML = icons[name] || icons["layout-dashboard"];
         svg.appendChild(group);
 
@@ -64,7 +73,9 @@
     const overview = document.querySelector(".summary-grid");
 
     if (!app || !header || !overview || document.querySelector(".sidebar-nav")) {
-        console.error("Spendly navigation: Required elements missing or already initialized.");
+        console.error(
+            "Spendly navigation: Required elements missing or already initialized."
+        );
         return;
     }
 
@@ -84,7 +95,11 @@
 
         theme = saved === "dark" || saved === "light"
             ? saved
-            : (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+            : (
+                window.matchMedia("(prefers-color-scheme: dark)").matches
+                    ? "dark"
+                    : "light"
+            );
     } catch (error) {
         console.warn("Spendly: Theme preference unavailable.", error);
     }
@@ -100,13 +115,13 @@
 
     style.textContent = `
         .sidebar-nav {
-            background: #101b33;
-            color: #cbd5e5;
+            background: #090909;
+            color: #e5e5e5;
             padding: 25px 15px 18px;
             gap: 0;
-            border-right: 1px solid rgba(255,255,255,.06);
+            border-right: 1px solid #242424;
             scrollbar-width: thin;
-            scrollbar-color: #34445d transparent;
+            scrollbar-color: #444 transparent;
         }
 
         .sidebar-header {
@@ -119,7 +134,7 @@
 
         .sidebar-brand {
             padding: 0;
-            color: #fff;
+            color: #fafafa;
             font-size: 23px;
             font-weight: 850;
             letter-spacing: -1px;
@@ -135,13 +150,13 @@
             width: 8px;
             height: 8px;
             border-radius: 50%;
-            background: #5796ff;
-            box-shadow: 0 0 12px rgba(87,150,255,.5);
+            background: #d4d4d4;
+            box-shadow: 0 0 10px rgba(255,255,255,.18);
         }
 
         .sidebar-subtitle {
             margin-top: 5px;
-            color: #8292ad;
+            color: #888;
             font-size: 8px;
             font-weight: 700;
             letter-spacing: 1.2px;
@@ -154,9 +169,9 @@
             padding: 0;
             display: grid;
             place-items: center;
-            color: #aebdd2;
-            background: #1a2940;
-            border: 1px solid #30415b;
+            color: #bdbdbd;
+            background: #191919;
+            border: 1px solid #333;
             border-radius: 9px;
             cursor: pointer;
             transition: .2s ease;
@@ -169,8 +184,8 @@
 
         .sidebar-collapse-button:hover {
             color: #fff;
-            background: #263b59;
-            border-color: #5278aa;
+            background: #292929;
+            border-color: #555;
         }
 
         .sidebar-links {
@@ -187,7 +202,7 @@
             display: flex;
             align-items: center;
             gap: 12px;
-            color: #aab8cc;
+            color: #a3a3a3;
             background: transparent;
             border: 1px solid transparent;
             border-radius: 10px;
@@ -198,15 +213,16 @@
 
         .sidebar-link:hover {
             color: #fff;
-            background: rgba(255,255,255,.06);
+            background: #1c1c1c;
+            border-color: #292929;
             transform: none;
         }
 
         .sidebar-link.active,
         .sidebar-link[aria-current="location"] {
             color: #fff;
-            background: rgba(59,130,246,.16);
-            border-color: rgba(88,151,255,.17);
+            background: #252525;
+            border-color: #383838;
             box-shadow: none;
         }
 
@@ -218,7 +234,7 @@
             top: 9px;
             bottom: 9px;
             width: 3px;
-            background: #5796ff;
+            background: #d4d4d4;
             border-radius: 0 4px 4px 0;
         }
 
@@ -229,7 +245,7 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            color: #91a5c1;
+            color: #858585;
         }
 
         .sidebar-link-icon svg {
@@ -239,7 +255,7 @@
         }
 
         .sidebar-link.active .sidebar-link-icon {
-            color: #83b4ff;
+            color: #f0f0f0;
         }
 
         .sidebar-link-label {
@@ -250,7 +266,7 @@
         .sidebar-footer {
             margin-top: auto;
             padding-top: 15px;
-            border-top: 1px solid rgba(255,255,255,.09);
+            border-top: 1px solid #292929;
         }
 
         .sidebar-theme-toggle {
@@ -260,9 +276,9 @@
             display: flex;
             align-items: center;
             gap: 10px;
-            color: #bdc9da;
-            background: #18253a;
-            border: 1px solid #2b3b54;
+            color: #c4c4c4;
+            background: #191919;
+            border: 1px solid #333;
             border-radius: 10px;
             font-size: 12px;
             font-weight: 650;
@@ -272,8 +288,8 @@
 
         .sidebar-theme-toggle:hover {
             color: #fff;
-            background: #223550;
-            border-color: #405b7d;
+            background: #292929;
+            border-color: #555;
         }
 
         .sidebar-theme-icon {
@@ -283,8 +299,8 @@
             align-items: center;
             justify-content: center;
             flex: 0 0 25px;
-            color: #8db7ff;
-            background: rgba(67,134,255,.13);
+            color: #dedede;
+            background: #303030;
             border-radius: 7px;
         }
 
@@ -522,7 +538,9 @@
 
         const label = document.createElement("span");
         label.className = "sidebar-theme-label";
-        label.textContent = dark ? "Switch to light mode" : "Switch to dark mode";
+        label.textContent = dark
+            ? "Switch to light mode"
+            : "Switch to dark mode";
 
         themeButton.append(icon, label);
         themeButton.setAttribute("aria-label", label.textContent);
@@ -568,12 +586,24 @@
         app.classList.toggle("spendly-sidebar-collapsed", collapsed);
 
         collapseButton.replaceChildren(
-            createIcon(collapsed ? "panel-left-open" : "panel-left-close")
+            createIcon(
+                collapsed ? "panel-left-open" : "panel-left-close"
+            )
         );
 
-        collapseButton.title = collapsed ? "Expand sidebar" : "Collapse sidebar";
-        collapseButton.setAttribute("aria-label", collapseButton.title);
-        collapseButton.setAttribute("aria-expanded", String(!collapsed));
+        collapseButton.title = collapsed
+            ? "Expand sidebar"
+            : "Collapse sidebar";
+
+        collapseButton.setAttribute(
+            "aria-label",
+            collapseButton.title
+        );
+
+        collapseButton.setAttribute(
+            "aria-expanded",
+            String(!collapsed)
+        );
 
         try {
             localStorage.setItem(COLLAPSE_KEY, String(collapsed));
@@ -614,7 +644,9 @@
         const observer = new IntersectionObserver(entries => {
             const visible = entries
                 .filter(entry => entry.isIntersecting)
-                .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+                .sort(
+                    (a, b) => b.intersectionRatio - a.intersectionRatio
+                );
 
             if (visible.length) {
                 setActiveLink(visible[0].target.id);
@@ -631,7 +663,9 @@
         const id = window.location.hash.slice(1);
 
         setActiveLink(
-            targets.some(item => item.id === id) ? id : "overview"
+            targets.some(item => item.id === id)
+                ? id
+                : "overview"
         );
     }
 
@@ -640,6 +674,6 @@
 
     updateFromHash();
 
-    console.log("Spendly: Professional SVG sidebar navigation loaded.");
+    console.log("Spendly: Matte black sidebar navigation loaded.");
 
 })();

@@ -1,59 +1,59 @@
 
 /* =========================================================
-   SPENDLY. — BOLD FINANCIAL TECHNOLOGY
-   Dashboard Design System
-   Light and Dark Theme Support
+   SPENDLY. — MATTE BLACK FINANCIAL TECHNOLOGY
+   High-Contrast Dashboard Design System
+   Dark Theme Default + Optional Light Theme
    ========================================================= */
 
 /* ---------------------------------------------------------
-   1. DESIGN TOKENS — LIGHT THEME
+   1. DESIGN TOKENS — MATTE BLACK DEFAULT
    --------------------------------------------------------- */
 
 :root {
-    color-scheme: light;
+    color-scheme: dark;
 
-    --background: #f3f6fb;
-    --background-soft: #eaf0f8;
+    --background: #090909;
+    --background-soft: #101010;
 
-    --surface: #ffffff;
-    --surface-raised: #ffffff;
-    --surface-soft: #f7f9fc;
-    --surface-muted: #edf2f8;
+    --surface: #151515;
+    --surface-raised: #1c1c1c;
+    --surface-soft: #191919;
+    --surface-muted: #242424;
 
-    --sidebar: #101b33;
-    --sidebar-text: #cbd5e5;
-    --sidebar-muted: #8292ad;
-    --sidebar-active: #2563eb;
+    --sidebar: #050505;
+    --sidebar-text: #eeeeee;
+    --sidebar-muted: #b0b0b0;
+    --sidebar-active: #242424;
 
-    --text: #17243b;
-    --text-strong: #101b33;
-    --muted: #718096;
+    --text: #ededed;
+    --text-strong: #ffffff;
+    --muted: #b8b8b8;
 
-    --border: #e0e7f0;
-    --border-strong: #cbd5e1;
+    --border: #333333;
+    --border-strong: #484848;
 
-    --primary: #2563eb;
-    --primary-hover: #1d4ed8;
-    --primary-soft: #e9f0ff;
+    --primary: #168bff;
+    --primary-hover: #369cff;
+    --primary-soft: #242424;
 
-    --teal: #0d9488;
-    --teal-soft: #e2f5f2;
+    --teal: #35d6c0;
+    --teal-soft: #103b36;
 
-    --success: #15966b;
-    --success-soft: #e4f6ee;
+    --success: #42d99b;
+    --success-soft: #103a2b;
 
-    --danger: #dc4545;
-    --danger-soft: #fff0f0;
+    --danger: #ff7070;
+    --danger-soft: #421e22;
 
-    --warning: #c58a18;
-    --warning-soft: #fff6df;
+    --warning: #ffd166;
+    --warning-soft: #40351b;
 
-    --income: #0d9488;
-    --expense: #dc4545;
+    --income: #42d99b;
+    --expense: #ff7070;
 
-    --shadow-sm: 0 2px 8px rgba(16, 27, 51, 0.05);
-    --shadow-md: 0 8px 24px rgba(16, 27, 51, 0.07);
-    --shadow-lg: 0 18px 50px rgba(16, 27, 51, 0.12);
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+    --shadow-lg: 0 18px 50px rgba(0, 0, 0, 0.55);
 
     --radius-sm: 8px;
     --radius-md: 13px;
@@ -66,54 +66,54 @@
 }
 
 /* ---------------------------------------------------------
-   2. DARK THEME
+   2. OPTIONAL LIGHT THEME
    --------------------------------------------------------- */
 
-:root[data-theme="dark"] {
-    color-scheme: dark;
+:root[data-theme="light"] {
+    color-scheme: light;
 
-    --background: #0b1425;
-    --background-soft: #101c30;
+    --background: #f3f6fb;
+    --background-soft: #eaf0f8;
 
-    --surface: #142139;
-    --surface-raised: #192944;
-    --surface-soft: #17263f;
-    --surface-muted: #1e304b;
+    --surface: #ffffff;
+    --surface-raised: #ffffff;
+    --surface-soft: #f7f9fc;
+    --surface-muted: #edf2f8;
 
-    --sidebar: #080f1d;
-    --sidebar-text: #cbd5e5;
-    --sidebar-muted: #8292ad;
-    --sidebar-active: #4386ff;
+    --sidebar: #101b33;
+    --sidebar-text: #ffffff;
+    --sidebar-muted: #c0cce0;
+    --sidebar-active: #2563eb;
 
-    --text: #e8eef8;
-    --text-strong: #f5f8ff;
-    --muted: #9aabc2;
+    --text: #17243b;
+    --text-strong: #101b33;
+    --muted: #526176;
 
-    --border: #293a55;
-    --border-strong: #3a4d6a;
+    --border: #d5deeb;
+    --border-strong: #b9c6d8;
 
-    --primary: #4386ff;
-    --primary-hover: #67a0ff;
-    --primary-soft: #1b345c;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-soft: #e9f0ff;
 
-    --teal: #2dd4bf;
-    --teal-soft: #153b3b;
+    --teal: #0d9488;
+    --teal-soft: #e2f5f2;
 
-    --success: #34d399;
-    --success-soft: #12392f;
+    --success: #087d54;
+    --success-soft: #e4f6ee;
 
-    --danger: #fb7777;
-    --danger-soft: #40252e;
+    --danger: #c92f3c;
+    --danger-soft: #fff0f0;
 
-    --warning: #f5c15d;
-    --warning-soft: #40351f;
+    --warning: #986500;
+    --warning-soft: #fff6df;
 
-    --income: #2dd4bf;
-    --expense: #fb7777;
+    --income: #087d54;
+    --expense: #c92f3c;
 
-    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.15);
-    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.20);
-    --shadow-lg: 0 18px 50px rgba(0, 0, 0, 0.32);
+    --shadow-sm: 0 2px 8px rgba(16, 27, 51, 0.05);
+    --shadow-md: 0 8px 24px rgba(16, 27, 51, 0.07);
+    --shadow-lg: 0 18px 50px rgba(16, 27, 51, 0.12);
 }
 
 /* ---------------------------------------------------------
@@ -138,9 +138,7 @@ body {
     font-family: "Inter", "Segoe UI", Arial, sans-serif;
     font-size: 14px;
     line-height: 1.6;
-    transition:
-        background var(--transition),
-        color var(--transition);
+    transition: background var(--transition), color var(--transition);
 }
 
 button,
@@ -169,7 +167,7 @@ img {
 }
 
 :focus-visible {
-    outline: 3px solid rgba(37, 99, 235, 0.35);
+    outline: 3px solid rgba(22, 139, 255, 0.65);
     outline-offset: 3px;
 }
 
@@ -234,20 +232,18 @@ img {
     margin: 4px 0 0;
     color: var(--muted);
     font-size: 12px;
-    font-weight: 500;
+    font-weight: 600;
 }
 
 .current-date {
     padding: 9px 14px;
-    color: var(--muted);
-    background: var(--surface-soft);
-    border: 1px solid var(--border);
+    color: var(--text);
+    background: var(--surface-muted);
+    border: 1px solid var(--border-strong);
     border-radius: 30px;
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 650;
 }
-
-/* Authentication controls injected by auth.js */
 
 .spendly-auth-actions {
     display: flex;
@@ -257,14 +253,14 @@ img {
 }
 
 #spendly-auth-user {
-    color: var(--muted);
+    color: var(--text);
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 650;
 }
 
 #spendly-logout-button {
     padding: 9px 15px;
-    border: 1px solid var(--border);
+    border: 1px solid var(--border-strong);
     border-radius: var(--radius-sm);
     background: var(--surface);
     color: var(--text);
@@ -281,7 +277,6 @@ img {
 
 /* ---------------------------------------------------------
    6. SIDEBAR NAVIGATION
-   Coordinated with navigation.js
    --------------------------------------------------------- */
 
 .sidebar-nav {
@@ -300,10 +295,10 @@ img {
     overflow-y: auto;
     background: var(--sidebar);
     color: var(--sidebar-text);
-    border-right: 1px solid rgba(255, 255, 255, 0.06);
+    border-right: 1px solid #292929;
     z-index: 100;
     scrollbar-width: thin;
-    scrollbar-color: rgba(255,255,255,0.18) transparent;
+    scrollbar-color: #484848 transparent;
 }
 
 .sidebar-nav::-webkit-scrollbar {
@@ -311,7 +306,7 @@ img {
 }
 
 .sidebar-nav::-webkit-scrollbar-thumb {
-    background: rgba(255,255,255,0.18);
+    background: #484848;
     border-radius: 10px;
 }
 
@@ -325,7 +320,7 @@ img {
 }
 
 .sidebar-brand span {
-    color: #4386ff;
+    color: var(--primary);
 }
 
 .sidebar-nav h2,
@@ -349,18 +344,14 @@ img {
     border-radius: 10px;
     color: var(--sidebar-text);
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 650;
     text-decoration: none;
-    transition:
-        background var(--transition),
-        color var(--transition),
-        border-color var(--transition),
-        transform var(--transition);
+    transition: background var(--transition), color var(--transition), border-color var(--transition), transform var(--transition);
 }
 
 .sidebar-link:hover {
     color: #ffffff;
-    background: rgba(255,255,255,0.075);
+    background: #202020;
     transform: translateX(2px);
 }
 
@@ -368,8 +359,8 @@ img {
 .sidebar-link[aria-current="page"] {
     color: #ffffff;
     background: var(--sidebar-active);
-    border-color: rgba(255,255,255,0.12);
-    box-shadow: 0 5px 15px rgba(37,99,235,0.22);
+    border-color: #454545;
+    box-shadow: inset 3px 0 0 #777777;
 }
 
 .sidebar-link-icon {
@@ -388,8 +379,6 @@ img {
     flex-shrink: 0;
 }
 
-/* Sidebar header and controls */
-
 .sidebar-header {
     display: flex;
     align-items: center;
@@ -407,23 +396,21 @@ img {
     align-items: center;
     justify-content: center;
     color: var(--sidebar-text);
-    background: rgba(255,255,255,0.07);
-    border: 1px solid rgba(255,255,255,0.09);
+    background: #1b1b1b;
+    border: 1px solid #383838;
     border-radius: 9px;
     cursor: pointer;
 }
 
 .sidebar-collapse-button:hover {
     color: #ffffff;
-    background: rgba(255,255,255,0.14);
+    background: #303030;
 }
 
 .sidebar-collapse-button svg {
     width: 19px;
     height: 19px;
 }
-
-/* Sidebar footer */
 
 .sidebar-footer {
     margin-top: auto;
@@ -439,8 +426,8 @@ img {
     justify-content: flex-start;
     gap: 11px;
     color: var(--sidebar-text);
-    background: rgba(255,255,255,0.06);
-    border: 1px solid rgba(255,255,255,0.09);
+    background: #181818;
+    border: 1px solid #333333;
     border-radius: 10px;
     font-size: 12px;
     font-weight: 650;
@@ -450,7 +437,7 @@ img {
 
 .sidebar-theme-toggle:hover {
     color: #ffffff;
-    background: rgba(255,255,255,0.12);
+    background: #292929;
 }
 
 .sidebar-theme-toggle svg {
@@ -458,8 +445,6 @@ img {
     height: 18px;
     flex-shrink: 0;
 }
-
-/* Collapsed sidebar */
 
 .sidebar-nav.collapsed {
     width: 78px;
@@ -493,7 +478,7 @@ img {
 .sidebar-link:focus-visible,
 .sidebar-collapse-button:focus-visible,
 .sidebar-theme-toggle:focus-visible {
-    outline: 3px solid rgba(96,165,250,0.7);
+    outline: 3px solid rgba(96,165,250,0.8);
     outline-offset: 3px;
 }
 
@@ -519,9 +504,7 @@ main {
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-sm);
     scroll-margin-top: 110px;
-    transition:
-        background var(--transition),
-        border-color var(--transition);
+    transition: background var(--transition), border-color var(--transition);
 }
 
 .section-heading {
@@ -562,8 +545,9 @@ main {
 .month-label {
     padding: 7px 12px;
     border-radius: 30px;
-    background: var(--primary-soft);
-    color: var(--primary);
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+    color: var(--muted);
     font-size: 12px;
     font-weight: 700;
 }
@@ -583,12 +567,8 @@ main {
     justify-content: space-between;
     gap: 25px;
     color: #ffffff;
-    background: linear-gradient(
-        120deg,
-        #101b33 0%,
-        #17396e 58%,
-        #126d83 100%
-    );
+    background: linear-gradient(120deg, #111111 0%, #1b1b1b 65%, #242424 100%);
+    border: 1px solid #333333;
     border-radius: var(--radius-xl);
     box-shadow: var(--shadow-md);
 }
@@ -603,9 +583,9 @@ main {
     display: inline-block;
     margin-bottom: 15px;
     padding: 6px 11px;
-    color: #bcd5ff;
-    background: rgba(255, 255, 255, 0.10);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #d0d0d0;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.13);
     border-radius: 30px;
     font-size: 10px;
     font-weight: 800;
@@ -624,7 +604,7 @@ main {
 .welcome-panel p {
     max-width: 530px;
     margin: 0;
-    color: #d4e3f7;
+    color: #dddddd;
     font-size: 14px;
     line-height: 1.8;
 }
@@ -651,23 +631,23 @@ main {
 }
 
 .welcome-primary {
-    background: #ffffff;
-    color: #17396e;
+    background: var(--primary);
+    color: #ffffff;
 }
 
 .welcome-primary:hover {
-    background: #eaf1ff;
+    background: var(--primary-hover);
     transform: translateY(-2px);
 }
 
 .welcome-secondary {
     color: #ffffff;
-    background: rgba(255, 255, 255, 0.10);
-    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: #242424;
+    border: 1px solid #555555;
 }
 
 .welcome-secondary:hover {
-    background: rgba(255, 255, 255, 0.18);
+    background: #383838;
 }
 
 .welcome-decoration {
@@ -681,7 +661,7 @@ main {
 
 .welcome-circle {
     position: absolute;
-    border: 1px solid rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255,255,255,0.12);
     border-radius: 50%;
 }
 
@@ -693,7 +673,7 @@ main {
 .circle-two {
     width: 145px;
     height: 145px;
-    background: rgba(255, 255, 255, 0.035);
+    background: rgba(255,255,255,0.025);
 }
 
 .welcome-symbol {
@@ -702,8 +682,8 @@ main {
     display: grid;
     place-items: center;
     border-radius: 25px;
-    background: rgba(255, 255, 255, 0.12);
-    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.18);
     color: #ffffff;
     font-size: 37px;
     font-weight: 850;
@@ -732,10 +712,7 @@ main {
     box-shadow: var(--shadow-sm);
     position: relative;
     overflow: hidden;
-    transition:
-        transform var(--transition),
-        box-shadow var(--transition),
-        background var(--transition);
+    transition: transform var(--transition), box-shadow var(--transition), background var(--transition);
 }
 
 .summary-card:hover {
@@ -760,8 +737,8 @@ main {
 }
 
 .balance-card {
-    background: linear-gradient(135deg, #17396e, #2563eb);
-    border-color: transparent;
+    background: linear-gradient(135deg, #1b1b1b, #292929);
+    border-color: #414141;
 }
 
 .balance-card p,
@@ -784,7 +761,7 @@ main {
 .account-summary {
     padding: 21px 23px;
     margin-bottom: 22px;
-    background: var(--primary-soft);
+    background: var(--surface-raised);
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
 }
@@ -798,7 +775,7 @@ main {
 
 .account-summary h2 {
     margin: 0;
-    color: var(--primary);
+    color: var(--text-strong);
     font-size: 26px;
     font-weight: 850;
     letter-spacing: -0.8px;
@@ -842,10 +819,7 @@ textarea {
     border: 1px solid var(--border-strong);
     border-radius: var(--radius-sm);
     outline: none;
-    transition:
-        border-color var(--transition),
-        box-shadow var(--transition),
-        background var(--transition);
+    transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
 }
 
 textarea {
@@ -857,8 +831,8 @@ textarea {
 .form-group textarea::placeholder,
 input::placeholder,
 textarea::placeholder {
-    color: var(--muted);
-    opacity: 0.8;
+    color: #b0b0b0;
+    opacity: 1;
 }
 
 .form-group input:focus,
@@ -868,13 +842,13 @@ input:focus,
 select:focus,
 textarea:focus {
     border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    box-shadow: 0 0 0 3px rgba(22,139,255,0.2);
 }
 
 input:disabled,
 select:disabled,
 textarea:disabled {
-    opacity: 0.6;
+    opacity: 0.7;
     cursor: not-allowed;
 }
 
@@ -922,13 +896,7 @@ input[type="month"] {
     text-align: center;
     vertical-align: middle;
     cursor: pointer;
-    transition:
-        background var(--transition),
-        color var(--transition),
-        border-color var(--transition),
-        box-shadow var(--transition),
-        transform var(--transition),
-        opacity var(--transition);
+    transition: background var(--transition), color var(--transition), border-color var(--transition), box-shadow var(--transition), transform var(--transition), opacity var(--transition);
 }
 
 button:not(.primary-button):not(.welcome-primary):not(.welcome-secondary):not(.edit-modal-save):not(.edit-modal-close):not(.sidebar-theme-toggle):not(.sidebar-collapse-button) {
@@ -945,7 +913,7 @@ button:not(.primary-button):not(.welcome-primary):not(.welcome-secondary):not(.e
     background: var(--primary);
     border: 1px solid var(--primary);
     border-radius: var(--radius-sm);
-    box-shadow: 0 3px 8px rgba(37, 99, 235, 0.16);
+    box-shadow: 0 3px 8px rgba(22,139,255,0.2);
 }
 
 .primary-button:hover:not(:disabled),
@@ -967,9 +935,9 @@ button:not(.primary-button):not(.welcome-primary):not(.welcome-secondary):not(.e
 
 .secondary-button:hover:not(:disabled),
 .page-button:hover:not(:disabled) {
-    color: var(--primary);
-    border-color: var(--primary);
-    background: var(--primary-soft);
+    color: #ffffff;
+    border-color: #666666;
+    background: #292929;
 }
 
 .welcome-primary,
@@ -996,19 +964,19 @@ button:not(.primary-button):not(.welcome-primary):not(.welcome-secondary):not(.e
 }
 
 .edit-modal-cancel:hover:not(:disabled) {
-    border-color: var(--primary);
-    color: var(--primary);
-    background: var(--primary-soft);
+    border-color: #666666;
+    color: #ffffff;
+    background: #292929;
 }
 
 button:not(:disabled):not(.primary-button):not(.secondary-button):not(.page-button):not(.welcome-primary):not(.welcome-secondary):not(.edit-modal-save):not(.edit-modal-close):not(.sidebar-theme-toggle):not(.sidebar-collapse-button):hover {
-    border-color: var(--primary);
-    color: var(--primary);
+    border-color: var(--border-strong);
+    color: #ffffff;
 }
 
 button:disabled,
 button[aria-disabled="true"] {
-    opacity: 0.45;
+    opacity: 0.65;
     cursor: not-allowed;
     transform: none !important;
     box-shadow: none !important;
@@ -1018,7 +986,7 @@ button:focus-visible,
 .backup-file-label:focus-visible,
 .welcome-primary:focus-visible,
 .welcome-secondary:focus-visible {
-    outline: 3px solid color-mix(in srgb, var(--primary) 38%, transparent);
+    outline: 3px solid rgba(22,139,255,0.7);
     outline-offset: 3px;
 }
 
@@ -1043,10 +1011,7 @@ button:focus-visible,
     background: var(--surface-soft);
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
-    transition:
-        border-color var(--transition),
-        box-shadow var(--transition),
-        background var(--transition);
+    transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
 }
 
 .budget-card:hover {
@@ -1185,7 +1150,7 @@ button:focus-visible,
     padding: 8px 15px;
     color: var(--danger);
     background: var(--danger-soft);
-    border: 1px solid color-mix(in srgb, var(--danger) 42%, var(--border));
+    border: 1px solid var(--danger);
     border-radius: 8px;
     font-size: 11px;
     font-weight: 750;
@@ -1206,7 +1171,6 @@ button:focus-visible,
     border-radius: var(--radius-sm);
     font-size: 12px;
     font-weight: 800;
-    box-shadow: 0 3px 9px color-mix(in srgb, var(--primary) 18%, transparent);
 }
 
 .budget-form > button:hover:not(:disabled) {
@@ -1241,7 +1205,7 @@ button:focus-visible,
 }
 
 .savings-goal-card:hover {
-    border-color: var(--primary);
+    border-color: var(--border-strong);
     box-shadow: var(--shadow-sm);
 }
 
@@ -1292,7 +1256,6 @@ button:focus-visible,
     background: var(--primary);
     border: 1px solid var(--primary);
     border-radius: 10px;
-    box-shadow: 0 4px 11px color-mix(in srgb, var(--primary) 22%, transparent);
     font-weight: 800;
 }
 
@@ -1319,15 +1282,15 @@ button:focus-visible,
 }
 
 .savings-goal-card .goal-actions button:first-child:hover:not(:disabled) {
-    color: var(--primary);
-    background: var(--primary-soft);
-    border-color: var(--primary);
+    color: #ffffff;
+    background: #292929;
+    border-color: var(--border-strong);
 }
 
 .savings-goal-card .goal-actions button:last-child {
     color: var(--danger);
     background: var(--danger-soft);
-    border: 1px solid color-mix(in srgb, var(--danger) 42%, var(--border));
+    border: 1px solid var(--danger);
 }
 
 .savings-goal-card .goal-actions button:last-child:hover:not(:disabled) {
@@ -1384,15 +1347,15 @@ button:focus-visible,
 }
 
 .recurring-actions .edit-button:hover:not(:disabled) {
-    color: var(--primary);
-    background: var(--primary-soft);
-    border-color: var(--primary);
+    color: #ffffff;
+    background: #292929;
+    border-color: var(--border-strong);
 }
 
 .recurring-actions .remove-recurring {
     color: var(--danger);
     background: var(--danger-soft);
-    border: 1px solid color-mix(in srgb, var(--danger) 42%, var(--border));
+    border: 1px solid var(--danger);
 }
 
 .recurring-actions .remove-recurring:hover:not(:disabled) {
@@ -1441,8 +1404,9 @@ button:focus-visible,
 .report-insight {
     margin-top: 18px;
     padding: 20px;
-    background: var(--teal-soft);
+    background: var(--surface-raised);
     border: 1px solid var(--border);
+    border-left: 3px solid var(--teal);
     border-radius: var(--radius-md);
 }
 
@@ -1557,9 +1521,7 @@ button:focus-visible,
     background: var(--surface-soft);
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
-    transition:
-        border-color var(--transition),
-        background var(--transition);
+    transition: border-color var(--transition), background var(--transition);
 }
 
 .transaction:hover {
@@ -1614,10 +1576,10 @@ button:focus-visible,
 .edit-note-button {
     min-height: 34px;
     padding: 7px 11px;
-    border: 1px solid var(--border);
+    border: 1px solid var(--border-strong);
     border-radius: 7px;
     background: var(--surface);
-    color: var(--muted);
+    color: var(--text);
     font-size: 11px;
     font-weight: 700;
     cursor: pointer;
@@ -1626,9 +1588,9 @@ button:focus-visible,
 
 .transaction-actions button:hover:not(:disabled),
 .edit-note-button:hover:not(:disabled) {
-    color: var(--primary);
-    border-color: var(--primary);
-    background: var(--primary-soft);
+    color: #ffffff;
+    border-color: var(--border-strong);
+    background: #292929;
 }
 
 .transaction-actions .edit-button {
@@ -1638,16 +1600,16 @@ button:focus-visible,
 }
 
 .transaction-actions .edit-button:hover:not(:disabled) {
-    color: var(--primary);
-    background: var(--primary-soft);
-    border-color: var(--primary);
+    color: #ffffff;
+    background: #292929;
+    border-color: var(--border-strong);
 }
 
 .transaction-actions .delete-button,
 .transaction-actions .delete-transaction {
     color: var(--danger);
     background: var(--danger-soft);
-    border: 1px solid color-mix(in srgb, var(--danger) 42%, var(--border));
+    border: 1px solid var(--danger);
 }
 
 .transaction-actions .delete-button:hover:not(:disabled),
@@ -1660,7 +1622,7 @@ button:focus-visible,
 .transaction-note {
     margin-top: 9px;
     padding: 10px 12px;
-    color: var(--muted);
+    color: var(--text);
     background: var(--surface-muted);
     border-left: 3px solid var(--teal);
     border-radius: 5px;
@@ -1695,7 +1657,7 @@ button:focus-visible,
 .empty-message,
 .empty-state {
     padding: 25px;
-    color: var(--muted);
+    color: var(--text);
     background: var(--surface-soft);
     border: 1px dashed var(--border-strong);
     border-radius: var(--radius-md);
@@ -1748,7 +1710,7 @@ button:focus-visible,
     padding: 7px 11px;
     color: var(--text);
     background: var(--surface);
-    border: 1px solid var(--border);
+    border: 1px solid var(--border-strong);
     border-radius: 7px;
     font-size: 11px;
     font-weight: 700;
@@ -1757,9 +1719,9 @@ button:focus-visible,
 
 .account-actions button:hover:not(:disabled),
 .transfer-card button:hover:not(:disabled) {
-    color: var(--primary);
-    border-color: var(--primary);
-    background: var(--primary-soft);
+    color: #ffffff;
+    border-color: var(--border-strong);
+    background: #292929;
 }
 
 #account-status,
@@ -1831,7 +1793,7 @@ button:focus-visible,
 
 .backup-action-card p {
     margin: 0 0 17px;
-    color: var(--muted);
+    color: var(--text);
     font-size: 12px;
     line-height: 1.7;
 }
@@ -1839,15 +1801,16 @@ button:focus-visible,
 .backup-action-card input[type="file"] {
     width: 100%;
     margin: 12px 0;
-    color: var(--muted);
+    color: var(--text);
     font-size: 11px;
 }
 
 .backup-file-label {
     display: inline-flex;
     padding: 9px 13px;
-    color: var(--primary);
-    background: var(--primary-soft);
+    color: var(--text);
+    background: var(--surface-muted);
+    border: 1px solid var(--border-strong);
     border-radius: 7px;
     font-size: 11px;
     font-weight: 750;
@@ -1857,7 +1820,7 @@ button:focus-visible,
 .backup-preview {
     margin: 12px 0;
     padding: 12px;
-    color: var(--muted);
+    color: var(--text);
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
@@ -1870,7 +1833,7 @@ button:focus-visible,
     padding: 13px 15px;
     color: var(--warning);
     background: var(--warning-soft);
-    border: 1px solid var(--border);
+    border: 1px solid #655326;
     border-radius: var(--radius-sm);
     font-size: 11px;
     line-height: 1.7;
@@ -1878,7 +1841,7 @@ button:focus-visible,
 
 .backup-status {
     min-height: 20px;
-    color: var(--muted);
+    color: var(--text);
     font-size: 12px;
 }
 
@@ -1894,7 +1857,7 @@ button:focus-visible,
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(5, 12, 25, 0.72);
+    background: rgba(0,0,0,0.82);
     backdrop-filter: blur(5px);
 }
 
@@ -1904,7 +1867,7 @@ button:focus-visible,
     padding: 27px;
     overflow-y: auto;
     background: var(--surface);
-    border: 1px solid var(--border);
+    border: 1px solid var(--border-strong);
     border-radius: var(--radius-xl);
     box-shadow: var(--shadow-lg);
     animation: modal-enter 0.2s ease;
@@ -1951,8 +1914,8 @@ button:focus-visible,
     display: grid;
     place-items: center;
     flex-shrink: 0;
-    color: var(--muted);
-    background: var(--surface-soft);
+    color: var(--text);
+    background: var(--surface-muted);
     border: 1px solid var(--border);
     border-radius: 9px;
     font-size: 22px;
@@ -1980,7 +1943,6 @@ button:focus-visible,
 
 /* ---------------------------------------------------------
    24. LEGACY AUTHENTICATION ELEMENTS
-   Retained for compatibility with existing scripts.
    --------------------------------------------------------- */
 
 #spendly-auth {
@@ -1997,7 +1959,7 @@ button:focus-visible,
 
 #spendly-auth-status {
     min-height: 20px;
-    color: var(--muted);
+    color: var(--text);
     font-size: 12px;
 }
 
@@ -2162,7 +2124,7 @@ footer {
         top: 0;
         overflow: visible;
         border-right: 0;
-        border-bottom: 1px solid rgba(255,255,255,0.08);
+        border-bottom: 1px solid #333333;
         z-index: 100;
     }
 
@@ -2588,8 +2550,57 @@ footer {
 }
 
 /* ---------------------------------------------------------
-   32. ACCESSIBILITY
+   32. ACCESSIBILITY AND READABILITY
    --------------------------------------------------------- */
+
+/* Improve text visibility in all dashboard areas. */
+
+.section-card,
+.analytics-section,
+.summary-card,
+.budget-card,
+.savings-goal-card,
+.account-card,
+.chart-card,
+.report-card,
+.backup-action-card,
+.transaction,
+.recurring-item,
+.transfer-card {
+    color: var(--text);
+}
+
+/* Ensure small labels remain readable. */
+
+small,
+.form-group label,
+.transaction-count,
+.pagination span,
+.account-details,
+.recurring-item p,
+.transaction-details p {
+    color: var(--muted);
+}
+
+/* Native select dropdown readability in both themes. */
+
+select option {
+    color: var(--text);
+    background: var(--surface);
+}
+
+/* Improve keyboard navigation visibility. */
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 3px solid rgba(22,139,255,0.75);
+    outline-offset: 3px;
+}
+
+/* Respect reduced-motion preferences. */
 
 @media (prefers-reduced-motion: reduce) {
     *,

@@ -19,7 +19,6 @@
             );
 
             return Array.isArray(saved) ? saved : [];
-
         } catch (error) {
             console.error("Could not load snapshot data:", error);
             return [];
@@ -56,7 +55,6 @@
 
     function createSnapshot() {
         const transactions = getTransactions();
-
         const today = new Date();
 
         const currentMonth = getMonthKey(today);
@@ -120,25 +118,23 @@
         const topCategory = Object.entries(current.categories)
             .sort((a, b) => b[1] - a[1])[0];
 
-        let trendTitle = "No spending yet";
-        let trendDescription = "No expenses recorded this month.";
+        let trendTitle = "No spending recorded";
+        let trendDescription = "There are no expenses in either month.";
         let trendDirection = "neutral";
 
         if (current.expenses > 0 && previous.expenses === 0) {
             trendTitle = "Spending started";
-            trendDescription = "Compared with a month with no recorded expenses.";
+            trendDescription =
+                "You have expenses this month, but none were recorded last month.";
             trendDirection = "neutral";
 
-        } else if (current.expenses === 0 && previous.expenses === 0) {
-            trendTitle = "No spending recorded";
-            trendDescription = "There are no expenses in either month.";
-
-        } else if (current.expenses === 0) {
+        } else if (current.expenses === 0 && previous.expenses > 0) {
             trendTitle = "No spending this month";
-            trendDescription = "Your expenses are down compared with last month.";
+            trendDescription =
+                "Your expenses are down compared with last month.";
             trendDirection = "positive";
 
-        } else {
+        } else if (current.expenses > 0 && previous.expenses > 0) {
             const difference = current.expenses - previous.expenses;
 
             const percentage = Math.abs(
@@ -159,7 +155,8 @@
 
             } else {
                 trendTitle = "Spending unchanged";
-                trendDescription = "Your spending matches last month.";
+                trendDescription =
+                    "Your spending matches last month.";
             }
         }
 
@@ -193,22 +190,26 @@
         style.id = "spendly-snapshot-styles";
 
         style.textContent = `
-            /* MONTHLY SNAPSHOT */
+            /* ==================================
+               MONTHLY SNAPSHOT - MATTE BLACK
+            ================================== */
 
             #monthly-snapshot {
-                --snapshot-surface: #ffffff;
-                --snapshot-card: #f0f6fc;
-                --snapshot-border: #d5e2ef;
-                --snapshot-divider: #e2eaf2;
-                --snapshot-heading: #102a43;
-                --snapshot-text: #486581;
-                --snapshot-muted: #627d98;
-                --snapshot-accent-bg: #e0f2fe;
-                --snapshot-accent-border: #b6d8f0;
-                --snapshot-accent-text: #075985;
-                --snapshot-accent-hover: #c9e8fb;
-                --snapshot-primary: #0878b9;
-                --snapshot-primary-hover: #06649c;
+                --snapshot-surface: #151515;
+                --snapshot-card: #1e1e1e;
+                --snapshot-border: #383838;
+                --snapshot-divider: #353535;
+                --snapshot-heading: #f5f5f5;
+                --snapshot-text: #d0d0d0;
+                --snapshot-muted: #a5a5a5;
+
+                --snapshot-accent-bg: #252525;
+                --snapshot-accent-border: #454545;
+                --snapshot-accent-text: #eeeeee;
+                --snapshot-accent-hover: #303030;
+
+                --snapshot-primary: #168bff;
+                --snapshot-primary-hover: #369cff;
 
                 width: 100%;
                 margin: 28px 0;
@@ -216,26 +217,31 @@
                 color: var(--snapshot-heading);
                 background: var(--snapshot-surface);
                 border: 1px solid var(--snapshot-border);
-                border-radius: 20px;
-                box-shadow: 0 8px 24px rgba(16, 42, 67, 0.07);
+                border-radius: 16px;
+                box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
                 box-sizing: border-box;
             }
 
-            :root[data-theme="dark"] #monthly-snapshot {
-                --snapshot-surface: #172638;
-                --snapshot-card: #203449;
-                --snapshot-border: #344b61;
-                --snapshot-divider: #344b61;
-                --snapshot-heading: #edf5fc;
-                --snapshot-text: #c0d0df;
-                --snapshot-muted: #a7bacd;
-                --snapshot-accent-bg: #173b56;
-                --snapshot-accent-border: #285b7d;
-                --snapshot-accent-text: #a8ddff;
-                --snapshot-accent-hover: #204c6b;
+            /* LIGHT THEME SUPPORT */
+
+            :root[data-theme="light"] #monthly-snapshot {
+                --snapshot-surface: #ffffff;
+                --snapshot-card: #f5f5f5;
+                --snapshot-border: #dedede;
+                --snapshot-divider: #e5e5e5;
+                --snapshot-heading: #171717;
+                --snapshot-text: #404040;
+                --snapshot-muted: #686868;
+
+                --snapshot-accent-bg: #eeeeee;
+                --snapshot-accent-border: #d5d5d5;
+                --snapshot-accent-text: #292929;
+                --snapshot-accent-hover: #e2e2e2;
+
                 --snapshot-primary: #0878b9;
-                --snapshot-primary-hover: #1594d5;
-                box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+                --snapshot-primary-hover: #06649c;
+
+                box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
             }
 
             #monthly-snapshot *,
@@ -244,7 +250,9 @@
                 box-sizing: border-box;
             }
 
-            .snapshot-heading {
+            /* HEADING */
+
+            #monthly-snapshot .snapshot-heading {
                 display: flex;
                 align-items: center;
                 justify-content: space-between;
@@ -254,7 +262,7 @@
                 border-bottom: 1px solid var(--snapshot-divider);
             }
 
-            .snapshot-heading h2 {
+            #monthly-snapshot .snapshot-heading h2 {
                 margin: 0 0 5px;
                 color: var(--snapshot-heading);
                 font-size: 21px;
@@ -262,14 +270,14 @@
                 line-height: 1.3;
             }
 
-            .snapshot-heading p {
+            #monthly-snapshot .snapshot-heading p {
                 margin: 0;
                 color: var(--snapshot-muted);
                 font-size: 13px;
                 line-height: 1.5;
             }
 
-            .snapshot-month {
+            #monthly-snapshot .snapshot-month {
                 flex-shrink: 0;
                 padding: 8px 12px;
                 color: var(--snapshot-accent-text);
@@ -280,14 +288,16 @@
                 font-weight: 700;
             }
 
-            .snapshot-metrics {
+            /* METRIC CARDS */
+
+            #monthly-snapshot .snapshot-metrics {
                 display: grid;
                 grid-template-columns: repeat(4, minmax(0, 1fr));
                 gap: 16px;
                 margin-bottom: 18px;
             }
 
-            .snapshot-metric {
+            #monthly-snapshot .snapshot-metric {
                 display: flex;
                 min-width: 0;
                 min-height: 112px;
@@ -297,10 +307,10 @@
                 padding: 19px;
                 background: var(--snapshot-card);
                 border: 1px solid var(--snapshot-border);
-                border-radius: 14px;
+                border-radius: 12px;
             }
 
-            .snapshot-metric-label {
+            #monthly-snapshot .snapshot-metric-label {
                 margin: 0;
                 color: var(--snapshot-text);
                 font-size: 13px;
@@ -308,7 +318,7 @@
                 line-height: 1.4;
             }
 
-            .snapshot-metric-value {
+            #monthly-snapshot .snapshot-metric-value {
                 margin: 0;
                 color: var(--snapshot-heading);
                 font-size: clamp(17px, 2vw, 23px);
@@ -317,41 +327,46 @@
                 overflow-wrap: anywhere;
             }
 
+            #monthly-snapshot .snapshot-metric-value.income-text,
+            #monthly-snapshot .snapshot-metric-value.savings-text {
+                color: #54d6a0;
+            }
+
+            #monthly-snapshot .snapshot-metric-value.expense-text {
+                color: #ff858e;
+            }
+
+            :root[data-theme="light"] #monthly-snapshot
             .snapshot-metric-value.income-text,
+            :root[data-theme="light"] #monthly-snapshot
             .snapshot-metric-value.savings-text {
                 color: #00875a;
             }
 
+            :root[data-theme="light"] #monthly-snapshot
             .snapshot-metric-value.expense-text {
                 color: #dc3545;
             }
 
-            :root[data-theme="dark"] .snapshot-metric-value.income-text,
-            :root[data-theme="dark"] .snapshot-metric-value.savings-text {
-                color: #54d6a0;
-            }
+            /* INSIGHT CARDS */
 
-            :root[data-theme="dark"] .snapshot-metric-value.expense-text {
-                color: #ff858e;
-            }
-
-            .snapshot-insights {
+            #monthly-snapshot .snapshot-insights {
                 display: grid;
                 grid-template-columns: repeat(2, minmax(0, 1fr));
                 gap: 16px;
                 margin-bottom: 20px;
             }
 
-            .snapshot-insight {
+            #monthly-snapshot .snapshot-insight {
                 min-width: 0;
                 min-height: 145px;
                 padding: 21px;
                 background: var(--snapshot-card);
                 border: 1px solid var(--snapshot-border);
-                border-radius: 14px;
+                border-radius: 12px;
             }
 
-            .snapshot-insight-label {
+            #monthly-snapshot .snapshot-insight-label {
                 margin: 0 0 12px;
                 color: var(--snapshot-text);
                 font-size: 13px;
@@ -359,7 +374,7 @@
                 line-height: 1.4;
             }
 
-            .snapshot-insight-title {
+            #monthly-snapshot .snapshot-insight-title {
                 margin: 0 0 7px;
                 color: var(--snapshot-heading);
                 font-size: 20px;
@@ -368,7 +383,7 @@
                 overflow-wrap: anywhere;
             }
 
-            .snapshot-insight-description {
+            #monthly-snapshot .snapshot-insight-description {
                 margin: 0;
                 color: var(--snapshot-muted);
                 font-size: 13px;
@@ -376,27 +391,31 @@
                 overflow-wrap: anywhere;
             }
 
+            #monthly-snapshot .snapshot-trend-title.positive {
+                color: #54d6a0;
+            }
+
+            #monthly-snapshot .snapshot-trend-title.negative {
+                color: #ff858e;
+            }
+
+            #monthly-snapshot .snapshot-trend-title.neutral {
+                color: var(--snapshot-text);
+            }
+
+            :root[data-theme="light"] #monthly-snapshot
             .snapshot-trend-title.positive {
                 color: #00875a;
             }
 
+            :root[data-theme="light"] #monthly-snapshot
             .snapshot-trend-title.negative {
                 color: #dc3545;
             }
 
-            .snapshot-trend-title.neutral {
-                color: var(--snapshot-text);
-            }
+            /* ACTION LINKS */
 
-            :root[data-theme="dark"] .snapshot-trend-title.positive {
-                color: #54d6a0;
-            }
-
-            :root[data-theme="dark"] .snapshot-trend-title.negative {
-                color: #ff858e;
-            }
-
-            .snapshot-actions {
+            #monthly-snapshot .snapshot-actions {
                 display: flex;
                 flex-wrap: wrap;
                 align-items: center;
@@ -404,16 +423,16 @@
                 padding-top: 4px;
             }
 
-            .snapshot-link {
+            #monthly-snapshot .snapshot-link {
                 display: inline-flex;
                 min-height: 43px;
                 align-items: center;
                 justify-content: center;
                 padding: 11px 17px;
-                border: 1px solid var(--snapshot-accent-border);
-                border-radius: 9px;
                 color: var(--snapshot-accent-text);
                 background: var(--snapshot-accent-bg);
+                border: 1px solid var(--snapshot-accent-border);
+                border-radius: 8px;
                 font-size: 13px;
                 font-weight: 700;
                 line-height: 1.3;
@@ -424,78 +443,81 @@
                     background-color 0.2s ease,
                     border-color 0.2s ease,
                     color 0.2s ease,
-                    transform 0.2s ease,
-                    box-shadow 0.2s ease;
+                    transform 0.2s ease;
             }
 
-            .snapshot-link:hover {
+            #monthly-snapshot .snapshot-link:hover {
                 background: var(--snapshot-accent-hover);
                 transform: translateY(-1px);
             }
 
-            .snapshot-link:focus-visible {
-                outline: 3px solid rgba(8, 120, 185, 0.35);
+            #monthly-snapshot .snapshot-link:focus-visible {
+                outline: 3px solid rgba(22, 139, 255, 0.45);
                 outline-offset: 3px;
             }
 
-            .snapshot-link.primary {
+            #monthly-snapshot .snapshot-link.primary {
                 color: #ffffff;
                 background: var(--snapshot-primary);
                 border-color: var(--snapshot-primary);
             }
 
-            .snapshot-link.primary:hover {
+            #monthly-snapshot .snapshot-link.primary:hover {
                 color: #ffffff;
                 background: var(--snapshot-primary-hover);
                 border-color: var(--snapshot-primary-hover);
             }
 
+            /* TABLET */
+
             @media (max-width: 900px) {
-                .snapshot-metrics {
+                #monthly-snapshot .snapshot-metrics {
                     grid-template-columns: repeat(2, minmax(0, 1fr));
                 }
             }
+
+            /* MOBILE */
 
             @media (max-width: 600px) {
                 #monthly-snapshot {
                     margin: 20px 0;
                     padding: 19px;
-                    border-radius: 15px;
+                    border-radius: 13px;
                 }
 
-                .snapshot-heading {
+                #monthly-snapshot .snapshot-heading {
                     align-items: flex-start;
                     flex-direction: column;
                     gap: 12px;
                 }
 
-                .snapshot-metrics {
+                #monthly-snapshot .snapshot-metrics {
                     grid-template-columns: repeat(2, minmax(0, 1fr));
                     gap: 11px;
                 }
 
-                .snapshot-metric {
+                #monthly-snapshot .snapshot-metric {
                     min-height: 100px;
                     padding: 14px;
                 }
 
-                .snapshot-insights {
+                #monthly-snapshot .snapshot-insights {
                     grid-template-columns: 1fr;
                     gap: 11px;
                 }
 
-                .snapshot-insight {
+                #monthly-snapshot .snapshot-insight {
                     min-height: auto;
                     padding: 17px;
                 }
 
-                .snapshot-actions {
+                #monthly-snapshot .snapshot-actions {
                     align-items: stretch;
                     flex-direction: column;
                     gap: 10px;
                 }
 
-                .snapshot-link {
+                #monthly-snapshot .snapshot-link {
                     width: 100%;
                     min-height: 44px;
                 }
@@ -506,17 +528,17 @@
                     padding: 15px;
                 }
 
-                .snapshot-metrics {
+                #monthly-snapshot .snapshot-metrics {
                     grid-template-columns: 1fr;
                 }
             }
 
             @media (prefers-reduced-motion: reduce) {
-                .snapshot-link {
+                #monthly-snapshot .snapshot-link {
                     transition: none;
                 }
 
-                .snapshot-link:hover {
+                #monthly-snapshot .snapshot-link:hover {
                     transform: none;
                 }
             }
@@ -546,7 +568,12 @@
         return card;
     }
 
-    function createInsightCard(label, title, description, extraClass = "") {
+    function createInsightCard(
+        label,
+        title,
+        description,
+        extraClass = ""
+    ) {
         const card = document.createElement("article");
         card.className = "snapshot-insight";
 
@@ -555,7 +582,8 @@
         heading.textContent = label;
 
         const titleElement = document.createElement("h3");
-        titleElement.className = `snapshot-insight-title ${extraClass}`.trim();
+        titleElement.className =
+            `snapshot-insight-title ${extraClass}`.trim();
         titleElement.textContent = title;
 
         const descriptionElement = document.createElement("p");
@@ -581,14 +609,18 @@
         if (!section) {
             section = document.createElement("section");
             section.id = "monthly-snapshot";
-            section.setAttribute("aria-labelledby", "snapshot-title");
+            section.setAttribute(
+                "aria-labelledby",
+                "snapshot-title"
+            );
 
             summaryGrid.insertAdjacentElement("afterend", section);
         }
 
         section.replaceChildren();
 
-        // Heading
+        // HEADING
+
         const heading = document.createElement("div");
         heading.className = "snapshot-heading";
 
@@ -599,7 +631,8 @@
         title.textContent = "Monthly Snapshot";
 
         const subtitle = document.createElement("p");
-        subtitle.textContent = "A quick look at your financial performance.";
+        subtitle.textContent =
+            "A quick look at your financial performance.";
 
         headingContent.append(title, subtitle);
 
@@ -609,7 +642,8 @@
 
         heading.append(headingContent, month);
 
-        // Metric cards
+        // METRIC CARDS
+
         const metrics = document.createElement("div");
         metrics.className = "snapshot-metrics";
         metrics.id = "snapshot-cards";
@@ -637,7 +671,8 @@
             )
         );
 
-        // Insight cards
+        // INSIGHT CARDS
+
         const insights = document.createElement("div");
         insights.className = "snapshot-insights";
 
@@ -657,7 +692,8 @@
             )
         );
 
-        // Navigation links
+        // NAVIGATION LINKS
+
         const actions = document.createElement("div");
         actions.className = "snapshot-actions";
 
