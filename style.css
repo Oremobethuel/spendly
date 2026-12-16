@@ -1,4 +1,3 @@
-
 /* =========================================================
    SPENDLY. — MATTE BLACK FINANCIAL TECHNOLOGY
    High-Contrast Dashboard Design System
@@ -22,8 +21,12 @@
 
     --sidebar: #050505;
     --sidebar-text: #eeeeee;
-    --sidebar-muted: #b0b0b0;
+    --sidebar-muted: #a3a3a3;
     --sidebar-active: #242424;
+    --sidebar-border: #292929;
+    --sidebar-hover: #1c1c1c;
+    --sidebar-control: #191919;
+    --sidebar-control-border: #333333;
 
     --text: #ededed;
     --text-strong: #ffffff;
@@ -50,6 +53,9 @@
 
     --income: #42d99b;
     --expense: #ff7070;
+
+    --button-hover-bg: #292929;
+    --button-hover-text: #ffffff;
 
     --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
     --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
@@ -80,10 +86,15 @@
     --surface-soft: #f7f9fc;
     --surface-muted: #edf2f8;
 
-    --sidebar: #101b33;
-    --sidebar-text: #ffffff;
-    --sidebar-muted: #c0cce0;
-    --sidebar-active: #2563eb;
+    /* Light sidebar */
+    --sidebar: #f8fafc;
+    --sidebar-text: #17243b;
+    --sidebar-muted: #526176;
+    --sidebar-active: #e3edff;
+    --sidebar-border: #d5deeb;
+    --sidebar-hover: #edf2f8;
+    --sidebar-control: #ffffff;
+    --sidebar-control-border: #d5deeb;
 
     --text: #17243b;
     --text-strong: #101b33;
@@ -110,6 +121,9 @@
 
     --income: #087d54;
     --expense: #c92f3c;
+
+    --button-hover-bg: #e5eaf2;
+    --button-hover-text: #17243b;
 
     --shadow-sm: 0 2px 8px rgba(16, 27, 51, 0.05);
     --shadow-md: 0 8px 24px rgba(16, 27, 51, 0.07);
@@ -295,10 +309,11 @@ img {
     overflow-y: auto;
     background: var(--sidebar);
     color: var(--sidebar-text);
-    border-right: 1px solid #292929;
+    border-right: 1px solid var(--sidebar-border);
     z-index: 100;
     scrollbar-width: thin;
-    scrollbar-color: #484848 transparent;
+    scrollbar-color: var(--border-strong) transparent;
+    transition: background var(--transition), color var(--transition), border-color var(--transition);
 }
 
 .sidebar-nav::-webkit-scrollbar {
@@ -306,13 +321,13 @@ img {
 }
 
 .sidebar-nav::-webkit-scrollbar-thumb {
-    background: #484848;
+    background: var(--border-strong);
     border-radius: 10px;
 }
 
 .sidebar-brand {
     padding: 0 13px 30px;
-    color: #ffffff;
+    color: var(--sidebar-text);
     font-size: 25px;
     font-weight: 850;
     letter-spacing: -1.2px;
@@ -350,17 +365,17 @@ img {
 }
 
 .sidebar-link:hover {
-    color: #ffffff;
-    background: #202020;
+    color: var(--sidebar-text);
+    background: var(--sidebar-hover);
     transform: translateX(2px);
 }
 
 .sidebar-link.active,
 .sidebar-link[aria-current="page"] {
-    color: #ffffff;
+    color: var(--sidebar-text);
     background: var(--sidebar-active);
-    border-color: #454545;
-    box-shadow: inset 3px 0 0 #777777;
+    border-color: var(--sidebar-border);
+    box-shadow: inset 3px 0 0 var(--primary);
 }
 
 .sidebar-link-icon {
@@ -396,15 +411,16 @@ img {
     align-items: center;
     justify-content: center;
     color: var(--sidebar-text);
-    background: #1b1b1b;
-    border: 1px solid #383838;
+    background: var(--sidebar-control);
+    border: 1px solid var(--sidebar-control-border);
     border-radius: 9px;
     cursor: pointer;
+    transition: var(--transition);
 }
 
 .sidebar-collapse-button:hover {
-    color: #ffffff;
-    background: #303030;
+    color: var(--sidebar-text);
+    background: var(--sidebar-hover);
 }
 
 .sidebar-collapse-button svg {
@@ -426,8 +442,8 @@ img {
     justify-content: flex-start;
     gap: 11px;
     color: var(--sidebar-text);
-    background: #181818;
-    border: 1px solid #333333;
+    background: var(--sidebar-control);
+    border: 1px solid var(--sidebar-control-border);
     border-radius: 10px;
     font-size: 12px;
     font-weight: 650;
@@ -436,8 +452,8 @@ img {
 }
 
 .sidebar-theme-toggle:hover {
-    color: #ffffff;
-    background: #292929;
+    color: var(--sidebar-text);
+    background: var(--sidebar-hover);
 }
 
 .sidebar-theme-toggle svg {
@@ -935,9 +951,9 @@ button:not(.primary-button):not(.welcome-primary):not(.welcome-secondary):not(.e
 
 .secondary-button:hover:not(:disabled),
 .page-button:hover:not(:disabled) {
-    color: #ffffff;
-    border-color: #666666;
-    background: #292929;
+    color: var(--button-hover-text);
+    border-color: var(--border-strong);
+    background: var(--button-hover-bg);
 }
 
 .welcome-primary,
@@ -964,14 +980,15 @@ button:not(.primary-button):not(.welcome-primary):not(.welcome-secondary):not(.e
 }
 
 .edit-modal-cancel:hover:not(:disabled) {
-    border-color: #666666;
-    color: #ffffff;
-    background: #292929;
+    border-color: var(--border-strong);
+    color: var(--button-hover-text);
+    background: var(--button-hover-bg);
 }
 
 button:not(:disabled):not(.primary-button):not(.secondary-button):not(.page-button):not(.welcome-primary):not(.welcome-secondary):not(.edit-modal-save):not(.edit-modal-close):not(.sidebar-theme-toggle):not(.sidebar-collapse-button):hover {
     border-color: var(--border-strong);
-    color: #ffffff;
+    color: var(--button-hover-text);
+    background: var(--button-hover-bg);
 }
 
 button:disabled,
@@ -1282,8 +1299,8 @@ button:focus-visible,
 }
 
 .savings-goal-card .goal-actions button:first-child:hover:not(:disabled) {
-    color: #ffffff;
-    background: #292929;
+    color: var(--button-hover-text);
+    background: var(--button-hover-bg);
     border-color: var(--border-strong);
 }
 
@@ -1347,8 +1364,8 @@ button:focus-visible,
 }
 
 .recurring-actions .edit-button:hover:not(:disabled) {
-    color: #ffffff;
-    background: #292929;
+    color: var(--button-hover-text);
+    background: var(--button-hover-bg);
     border-color: var(--border-strong);
 }
 
@@ -1588,9 +1605,9 @@ button:focus-visible,
 
 .transaction-actions button:hover:not(:disabled),
 .edit-note-button:hover:not(:disabled) {
-    color: #ffffff;
+    color: var(--button-hover-text);
     border-color: var(--border-strong);
-    background: #292929;
+    background: var(--button-hover-bg);
 }
 
 .transaction-actions .edit-button {
@@ -1600,8 +1617,8 @@ button:focus-visible,
 }
 
 .transaction-actions .edit-button:hover:not(:disabled) {
-    color: #ffffff;
-    background: #292929;
+    color: var(--button-hover-text);
+    background: var(--button-hover-bg);
     border-color: var(--border-strong);
 }
 
@@ -1719,9 +1736,9 @@ button:focus-visible,
 
 .account-actions button:hover:not(:disabled),
 .transfer-card button:hover:not(:disabled) {
-    color: #ffffff;
+    color: var(--button-hover-text);
     border-color: var(--border-strong);
-    background: #292929;
+    background: var(--button-hover-bg);
 }
 
 #account-status,
@@ -2124,7 +2141,7 @@ footer {
         top: 0;
         overflow: visible;
         border-right: 0;
-        border-bottom: 1px solid #333333;
+        border-bottom: 1px solid var(--sidebar-border);
         z-index: 100;
     }
 
@@ -2553,8 +2570,6 @@ footer {
    32. ACCESSIBILITY AND READABILITY
    --------------------------------------------------------- */
 
-/* Improve text visibility in all dashboard areas. */
-
 .section-card,
 .analytics-section,
 .summary-card,
@@ -2570,8 +2585,6 @@ footer {
     color: var(--text);
 }
 
-/* Ensure small labels remain readable. */
-
 small,
 .form-group label,
 .transaction-count,
@@ -2582,14 +2595,10 @@ small,
     color: var(--muted);
 }
 
-/* Native select dropdown readability in both themes. */
-
 select option {
     color: var(--text);
     background: var(--surface);
 }
-
-/* Improve keyboard navigation visibility. */
 
 a:focus-visible,
 button:focus-visible,
@@ -2600,7 +2609,9 @@ textarea:focus-visible {
     outline-offset: 3px;
 }
 
-/* Respect reduced-motion preferences. */
+/* ---------------------------------------------------------
+   33. REDUCED MOTION
+   --------------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
     *,

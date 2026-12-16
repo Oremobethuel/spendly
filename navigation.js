@@ -1,39 +1,130 @@
 
+ // ==========================================
+ // SPENDLY - NAVIGATION MODULE
+ // Modern SVG Icons + Responsive Sidebar
+ // ==========================================
+
 (() => {
     "use strict";
 
-    // ======================================
-    // SPENDLY — MATTE BLACK NAVIGATION
-    // ======================================
+    // ------------------------------------------
+    // 1. ELEMENTS
+    // ------------------------------------------
 
-    const items = [
-        { id: "overview", label: "Overview", icon: "layout-dashboard" },
-        { id: "accounts", label: "Accounts & Wallets", icon: "wallet" },
-        { id: "budgets", label: "Monthly Budgets", icon: "chart-no-axes-combined" },
-        { id: "savings", label: "Savings Goals", icon: "piggy-bank" },
-        { id: "recurring", label: "Recurring", icon: "repeat" },
-        { id: "reports", label: "Monthly Report", icon: "file-chart-column" },
-        { id: "analytics", label: "Analytics", icon: "chart-pie" },
-        { id: "add-transaction", label: "Add Transaction", icon: "plus-circle" },
-        { id: "transactions", label: "Transactions", icon: "arrow-left-right" },
-        { id: "backup", label: "Backup & Restore", icon: "cloud-upload" }
-    ];
+    const root = document.documentElement;
+    const app = document.querySelector(".app-container");
+    const main = app?.querySelector("main");
+    const backup = document.getElementById("backup");
+    const overview = document.querySelector(".summary-grid");
+
+    if (!app || !main || !overview) {
+        console.error("Spendly Navigation: Required elements are missing.");
+        return;
+    }
+
+    if (document.querySelector(".sidebar-nav")) {
+        console.warn("Spendly Navigation: Already initialized.");
+        return;
+    }
+
+    overview.id = "overview";
+
+    if (backup && backup.parentElement !== main) {
+        main.appendChild(backup);
+    }
+
+    const THEME_KEY = "spendlyTheme";
+    const COLLAPSE_KEY = "spendlySidebarCollapsed";
+
+    // ------------------------------------------
+    // 2. SVG ICON LIBRARY
+    // ------------------------------------------
 
     const icons = {
-        "layout-dashboard": '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>',
-        "wallet": '<rect x="3" y="6" width="18" height="15" rx="2"/><path d="M3 10h18"/><path d="M16 15h2"/><path d="M7 6V4a2 2 0 0 1 2-2h9"/>',
-        "chart-no-axes-combined": '<path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-5 5"/><path d="M15 9h4v4"/>',
-        "piggy-bank": '<path d="M19 5c-2-2-5-2-8-1-2 1-4 3-5 5H4a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h2l2 3h8l2-3h2a2 2 0 0 0 2-2v-4a5 5 0 0 0-3-5Z"/><path d="M16 5V3"/><path d="M10 11h.01"/><path d="M8 19v2"/><path d="M16 19v2"/>',
-        "repeat": '<path d="m17 2 4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="m7 22-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>',
-        "file-chart-column": '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 17v-3"/><path d="M12 17v-6"/><path d="M16 17v-4"/>',
-        "chart-pie": '<path d="M21 12A9 9 0 1 1 12 3v9Z"/><path d="M16 3.5A9 9 0 0 1 20.5 8H16Z"/>',
-        "plus-circle": '<circle cx="12" cy="12" r="9"/><path d="M12 8v8"/><path d="M8 12h8"/>',
-        "arrow-left-right": '<path d="M17 3l4 4-4 4"/><path d="M3 7h18"/><path d="m7 21-4-4 4-4"/><path d="M21 17H3"/>',
-        "cloud-upload": '<path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M20 16.5a4.5 4.5 0 0 0-1-8.9A7 7 0 0 0 5.2 9.5 4 4 0 0 0 6 17h3"/>',
-        "sun": '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.42 1.42"/><path d="m17.65 17.65 1.42 1.42"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.35 17.65-1.42 1.42"/><path d="m19.07 4.93-1.42 1.42"/>',
-        "moon": '<path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/>',
-        "panel-left-close": '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/><path d="m16 9-3 3 3 3"/>',
-        "panel-left-open": '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/><path d="m14 9 3 3-3 3"/>'
+        dashboard: `
+            <rect x="3" y="3" width="8" height="8" rx="1.5"/>
+            <rect x="13" y="3" width="8" height="5" rx="1.5"/>
+            <rect x="13" y="10" width="8" height="11" rx="1.5"/>
+            <rect x="3" y="13" width="8" height="8" rx="1.5"/>
+        `,
+
+        wallet: `
+            <rect x="3" y="6" width="18" height="15" rx="2.5"/>
+            <path d="M3 9h18"/>
+            <path d="M16 14h2"/>
+            <path d="M7 6V4.5A1.5 1.5 0 0 1 8.5 3H19"/>
+        `,
+
+        budgets: `
+            <path d="M4 19V5"/>
+            <path d="M4 19h17"/>
+            <path d="M7 15l4-4 3 2 6-7"/>
+            <path d="M16 6h4v4"/>
+        `,
+
+        savings: `
+            <path d="M19.5 12.5c0 4.2-3.3 7-7.5 7s-7.5-2.8-7.5-7 3.3-7 7.5-7c2.1 0 4 .7 5.4 2"/>
+            <path d="M15 3h5v5"/>
+            <path d="M20 3l-5 5"/>
+            <path d="M9 12h.01M15 12h.01"/>
+        `,
+
+        recurring: `
+            <path d="M20 7v5h-5"/>
+            <path d="M4 17v-5h5"/>
+            <path d="M5.6 9A7 7 0 0 1 18.3 6L20 12"/>
+            <path d="M18.4 15A7 7 0 0 1 5.7 18L4 12"/>
+        `,
+
+        reports: `
+            <path d="M7 3h8l5 5v13H7z"/>
+            <path d="M15 3v5h5"/>
+            <path d="M10 13h7M10 17h7M10 9h1"/>
+        `,
+
+        analytics: `
+            <path d="M3 12a9 9 0 1 0 9-9v9z"/>
+            <path d="M16 3.5A9 9 0 0 1 20.5 8H12V3"/>
+        `,
+
+        add: `
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 8v8M8 12h8"/>
+        `,
+
+        transactions: `
+            <path d="M16 3l4 4-4 4"/>
+            <path d="M4 7h16"/>
+            <path d="M8 21l-4-4 4-4"/>
+            <path d="M20 17H4"/>
+        `,
+
+        backup: `
+            <path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 7a4 4 0 0 1 0 8h-1"/>
+            <path d="M12 12v9"/>
+            <path d="m8.5 17.5 3.5 3.5 3.5-3.5"/>
+        `,
+
+        sun: `
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/>
+        `,
+
+        moon: `
+            <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.5 8.5 0 1 0 20.5 14.5z"/>
+        `,
+
+        collapse: `
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <path d="M9 3v18"/>
+            <path d="m15 9-3 3 3 3"/>
+        `,
+
+        expand: `
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <path d="M9 3v18"/>
+            <path d="m13 9 3 3-3 3"/>
+        `
     };
 
     function createIcon(name, className = "") {
@@ -53,139 +144,144 @@
         svg.setAttribute("aria-hidden", "true");
 
         if (className) {
-            svg.setAttribute("class", className);
+            svg.classList.add(className);
         }
 
-        const group = document.createElementNS(
-            "http://www.w3.org/2000/svg",
-            "g"
-        );
-
-        group.innerHTML = icons[name] || icons["layout-dashboard"];
-        svg.appendChild(group);
+        svg.innerHTML = icons[name] || icons.dashboard;
 
         return svg;
     }
 
-    const root = document.documentElement;
-    const app = document.querySelector(".app-container");
-    const header = document.querySelector(".app-header");
-    const overview = document.querySelector(".summary-grid");
+    // ------------------------------------------
+    // 3. NAVIGATION ITEMS
+    // ------------------------------------------
 
-    if (!app || !header || !overview || document.querySelector(".sidebar-nav")) {
-        console.error(
-            "Spendly navigation: Required elements missing or already initialized."
-        );
-        return;
-    }
+    const navigationItems = [
+        { label: "Overview", id: "overview", icon: "dashboard" },
+        { label: "Accounts & Wallets", id: "accounts", icon: "wallet" },
+        { label: "Monthly Budgets", id: "budgets", icon: "budgets" },
+        { label: "Savings Goals", id: "savings", icon: "savings" },
+        { label: "Recurring", id: "recurring", icon: "recurring" },
+        { label: "Monthly Report", id: "reports", icon: "reports" },
+        { label: "Analytics", id: "analytics", icon: "analytics" },
+        { label: "Add Transaction", id: "add-transaction", icon: "add" },
+        { label: "Transactions", id: "transactions", icon: "transactions" },
+        { label: "Backup & Restore", id: "backup", icon: "backup" }
+    ];
 
-    overview.id = "overview";
+    // ------------------------------------------
+    // 4. THEME MANAGEMENT
+    // ------------------------------------------
 
-    const THEME_KEY = "spendlyTheme";
-    const COLLAPSE_KEY = "spendlySidebarCollapsed";
-
-    // ======================================
-    // THEME INITIALIZATION
-    // ======================================
-
-    let theme = "light";
-
-    try {
+    function getInitialTheme() {
         const saved = localStorage.getItem(THEME_KEY);
 
-        theme = saved === "dark" || saved === "light"
+        return saved === "light" || saved === "dark"
             ? saved
-            : (
-                window.matchMedia("(prefers-color-scheme: dark)").matches
-                    ? "dark"
-                    : "light"
-            );
-    } catch (error) {
-        console.warn("Spendly: Theme preference unavailable.", error);
+            : "dark";
     }
 
-    root.dataset.theme = theme;
+    let currentTheme = getInitialTheme();
 
-    // ======================================
-    // SIDEBAR STYLES
-    // ======================================
+    // ------------------------------------------
+    // 5. STYLES
+    // ------------------------------------------
 
     const style = document.createElement("style");
     style.id = "spendly-navigation-styles";
 
     style.textContent = `
-        .sidebar-nav {
-            background: #090909;
-            color: #e5e5e5;
-            padding: 25px 15px 18px;
-            gap: 0;
-            border-right: 1px solid #242424;
-            scrollbar-width: thin;
-            scrollbar-color: #444 transparent;
+        :root {
+            --nav-bg: #050505;
+            --nav-text: #eeeeee;
+            --nav-muted: #a3a3a3;
+            --nav-border: #292929;
+            --nav-hover: #1c1c1c;
+            --nav-active: #242424;
+            --nav-active-text: #ffffff;
+            --nav-control: #191919;
+            --nav-control-border: #333333;
+            --nav-accent: #1688ed;
         }
 
-        .sidebar-header {
+        :root[data-theme="light"] {
+            --nav-bg: #f8fafc;
+            --nav-text: #17243b;
+            --nav-muted: #526176;
+            --nav-border: #d5deeb;
+            --nav-hover: #edf2f8;
+            --nav-active: #e3edff;
+            --nav-active-text: #174ea6;
+            --nav-control: #ffffff;
+            --nav-control-border: #d5deeb;
+            --nav-accent: #2563eb;
+        }
+
+        html,
+        body {
+            width: 100%;
+            max-width: 100%;
+            min-width: 320px;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        body {
+            display: block !important;
+        }
+
+        .sidebar-nav,
+        .sidebar-nav * {
+            box-sizing: border-box;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar-nav {
+            position: fixed !important;
+            inset: 0 auto 0 0;
+            z-index: 10000;
+            width: 250px;
+            height: 100vh;
             display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            padding: 0 7px 30px;
+            flex-direction: column;
+            padding: 24px 14px 18px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            background: var(--nav-bg) !important;
+            color: var(--nav-text) !important;
+            border-right: 1px solid var(--nav-border);
+            transition: width .25s ease, background .25s ease;
         }
 
         .sidebar-brand {
-            padding: 0;
-            color: #fafafa;
-            font-size: 23px;
-            font-weight: 850;
-            letter-spacing: -1px;
+            padding: 0 10px;
+            margin-bottom: 5px;
+            color: var(--nav-text);
+            font-size: 24px;
+            font-weight: 800;
+            white-space: nowrap;
         }
 
-        .sidebar-brand-name {
-            display: flex;
-            align-items: center;
-            gap: 7px;
-        }
-
-        .sidebar-brand-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: #d4d4d4;
-            box-shadow: 0 0 10px rgba(255,255,255,.18);
+        .sidebar-brand span {
+            color: var(--nav-accent);
         }
 
         .sidebar-subtitle {
-            margin-top: 5px;
-            color: #888;
-            font-size: 8px;
+            padding: 0 10px;
+            margin-bottom: 28px;
+            color: var(--nav-muted);
+            font-size: 11px;
+        }
+
+        .sidebar-section-label {
+            padding: 0 10px;
+            margin-bottom: 10px;
+            color: var(--nav-muted);
+            font-size: 10px;
             font-weight: 700;
             letter-spacing: 1.2px;
-        }
-
-        .sidebar-collapse-button {
-            width: 34px;
-            height: 34px;
-            min-height: 34px;
-            padding: 0;
-            display: grid;
-            place-items: center;
-            color: #bdbdbd;
-            background: #191919;
-            border: 1px solid #333;
-            border-radius: 9px;
-            cursor: pointer;
-            transition: .2s ease;
-        }
-
-        .sidebar-collapse-button svg {
-            width: 17px;
-            height: 17px;
-        }
-
-        .sidebar-collapse-button:hover {
-            color: #fff;
-            background: #292929;
-            border-color: #555;
+            text-transform: uppercase;
         }
 
         .sidebar-links {
@@ -196,435 +292,550 @@
         }
 
         .sidebar-link {
-            position: relative;
-            min-height: 45px;
-            padding: 10px 12px;
             display: flex;
             align-items: center;
             gap: 12px;
-            color: #a3a3a3;
-            background: transparent;
+            width: 100%;
+            min-height: 46px;
+            padding: 11px 12px;
             border: 1px solid transparent;
             border-radius: 10px;
-            font-size: 12.5px;
+            background: transparent;
+            color: var(--nav-muted);
+            font-size: 13px;
             font-weight: 600;
-            transition: background .2s ease, color .2s ease, border-color .2s ease;
+            text-decoration: none;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: background .2s ease,
+                        color .2s ease,
+                        border-color .2s ease;
         }
 
         .sidebar-link:hover {
-            color: #fff;
-            background: #1c1c1c;
-            border-color: #292929;
-            transform: none;
+            background: var(--nav-hover);
+            color: var(--nav-text);
         }
 
-        .sidebar-link.active,
-        .sidebar-link[aria-current="location"] {
-            color: #fff;
-            background: #252525;
-            border-color: #383838;
-            box-shadow: none;
-        }
-
-        .sidebar-link.active::before,
-        .sidebar-link[aria-current="location"]::before {
-            content: "";
-            position: absolute;
-            left: -15px;
-            top: 9px;
-            bottom: 9px;
-            width: 3px;
-            background: #d4d4d4;
-            border-radius: 0 4px 4px 0;
+        .sidebar-link.active {
+            background: var(--nav-active);
+            color: var(--nav-active-text);
+            border-color: var(--nav-border);
+            box-shadow: inset 3px 0 0 var(--nav-accent);
         }
 
         .sidebar-link-icon {
-            width: 22px;
-            height: 22px;
-            min-width: 22px;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            color: #858585;
+            width: 22px;
+            height: 22px;
+            flex: 0 0 22px;
         }
 
         .sidebar-link-icon svg {
-            width: 19px;
-            height: 19px;
-            display: block;
-        }
-
-        .sidebar-link.active .sidebar-link-icon {
-            color: #f0f0f0;
+            width: 20px;
+            height: 20px;
         }
 
         .sidebar-link-label {
-            min-width: 0;
-            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
+
+        /* SIDEBAR FOOTER */
 
         .sidebar-footer {
-            margin-top: auto;
-            padding-top: 15px;
-            border-top: 1px solid #292929;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            padding-top: 16px;
+            margin-top: 18px;
+            border-top: 1px solid var(--nav-border);
         }
 
-        .sidebar-theme-toggle {
-            width: 100%;
-            min-height: 43px;
-            padding: 9px 11px;
+        .sidebar-theme-toggle,
+        .sidebar-collapse-button {
             display: flex;
             align-items: center;
+            justify-content: flex-start;
             gap: 10px;
-            color: #c4c4c4;
-            background: #191919;
-            border: 1px solid #333;
-            border-radius: 10px;
+            width: 100%;
+            min-height: 42px;
+            padding: 9px 11px;
+            border: 1px solid var(--nav-control-border);
+            border-radius: 9px;
+            background: var(--nav-control);
+            color: var(--nav-text);
+            font: inherit;
             font-size: 12px;
-            font-weight: 650;
+            font-weight: 600;
             cursor: pointer;
-            transition: .2s ease;
+            transition: background .2s ease,
+                        border-color .2s ease;
         }
 
-        .sidebar-theme-toggle:hover {
-            color: #fff;
-            background: #292929;
-            border-color: #555;
+        .sidebar-theme-toggle:hover,
+        .sidebar-collapse-button:hover {
+            background: var(--nav-hover);
+            border-color: var(--nav-accent);
         }
 
-        .sidebar-theme-icon {
-            width: 25px;
-            height: 25px;
+        .sidebar-theme-icon,
+        .sidebar-collapse-icon {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            flex: 0 0 25px;
-            color: #dedede;
-            background: #303030;
-            border-radius: 7px;
+            width: 22px;
+            height: 22px;
+            flex: 0 0 22px;
         }
 
-        .sidebar-theme-icon svg {
-            width: 16px;
-            height: 16px;
-        }
-
-        .sidebar-theme-label {
+        .sidebar-theme-label,
+        .sidebar-collapse-label {
             flex: 1;
             text-align: left;
         }
 
-        @media (min-width: 751px) {
-            .app-container.spendly-sidebar-collapsed {
-                grid-template-columns: 78px minmax(0, 1fr);
+        /* MAIN APPLICATION */
+
+        .app-container {
+            position: relative !important;
+            display: block;
+            margin: 0 0 0 250px !important;
+            width: calc(100% - 250px) !important;
+            max-width: none !important;
+            min-width: 0 !important;
+            box-sizing: border-box !important;
+            left: 0 !important;
+            right: auto !important;
+            transition: margin-left .25s ease, width .25s ease;
+        }
+
+        .app-container main {
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            box-sizing: border-box;
+        }
+
+        .app-container main > section {
+            min-width: 0;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+
+        /* BACKUP */
+
+        #backup {
+            width: 100%;
+            min-width: 0;
+            max-width: 100%;
+            margin-top: 24px;
+            box-sizing: border-box;
+        }
+
+        #backup .backup-actions {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+            width: 100%;
+            min-width: 0;
+        }
+
+        #backup .backup-action-card {
+            min-width: 0;
+            width: 100%;
+            padding: 22px;
+            overflow-wrap: anywhere;
+            box-sizing: border-box;
+        }
+
+        #backup .backup-action-card h3 {
+            overflow-wrap: anywhere;
+        }
+
+        #backup .backup-action-card p {
+            line-height: 1.7;
+        }
+
+        #backup .backup-action-card button,
+        #backup .backup-action-card label {
+            max-width: 100%;
+        }
+
+        /* MANUAL COLLAPSE */
+
+        .sidebar-nav.collapsed {
+            width: 78px;
+            padding-left: 9px;
+            padding-right: 9px;
+        }
+
+        .sidebar-nav.collapsed .sidebar-brand,
+        .sidebar-nav.collapsed .sidebar-subtitle,
+        .sidebar-nav.collapsed .sidebar-section-label,
+        .sidebar-nav.collapsed .sidebar-link-label,
+        .sidebar-nav.collapsed .sidebar-theme-label,
+        .sidebar-nav.collapsed .sidebar-collapse-label {
+            display: none;
+        }
+
+        .sidebar-nav.collapsed .sidebar-link,
+        .sidebar-nav.collapsed .sidebar-theme-toggle,
+        .sidebar-nav.collapsed .sidebar-collapse-button {
+            justify-content: center;
+            padding: 10px;
+        }
+
+        .sidebar-nav.collapsed .sidebar-link-icon,
+        .sidebar-nav.collapsed .sidebar-theme-icon,
+        .sidebar-nav.collapsed .sidebar-collapse-icon {
+            display: inline-flex;
+        }
+
+        .app-container.sidebar-is-collapsed {
+            margin-left: 78px !important;
+            width: calc(100% - 78px) !important;
+        }
+
+        /* MEDIUM DESKTOP */
+
+        @media (min-width: 761px) and (max-width: 1100px) {
+            .sidebar-nav:not(.collapsed) {
+                width: 200px;
             }
 
-            .sidebar-nav.sidebar-collapsed {
-                padding-left: 10px;
-                padding-right: 10px;
+            .app-container:not(.sidebar-is-collapsed) {
+                margin-left: 200px !important;
+                width: calc(100% - 200px) !important;
             }
 
-            .sidebar-collapsed .sidebar-header {
-                flex-direction: column;
-                justify-content: center;
-                padding-left: 0;
-                padding-right: 0;
-            }
-
-            .sidebar-collapsed .sidebar-brand-name {
-                font-size: 0;
-            }
-
-            .sidebar-collapsed .sidebar-brand-dot {
-                width: 10px;
-                height: 10px;
-            }
-
-            .sidebar-collapsed .sidebar-subtitle,
-            .sidebar-collapsed .sidebar-link-label,
-            .sidebar-collapsed .sidebar-theme-label {
-                display: none;
-            }
-
-            .sidebar-collapsed .sidebar-link {
-                justify-content: center;
-                padding: 10px 0;
-            }
-
-            .sidebar-collapsed .sidebar-link.active::before {
-                left: -10px;
-            }
-
-            .sidebar-collapsed .sidebar-theme-toggle {
-                justify-content: center;
-                padding: 9px 0;
+            #backup .backup-actions {
+                grid-template-columns: minmax(0, 1fr);
             }
         }
 
-        @media (max-width: 750px) {
-            .sidebar-nav {
-                padding: 12px 14px;
-                gap: 8px;
-            }
+        /* TABLET AND MOBILE */
 
-            .sidebar-header {
-                padding: 0 4px 7px;
+        @media (max-width: 760px) {
+            .sidebar-nav,
+            .sidebar-nav.collapsed {
+                position: relative !important;
+                inset: auto;
+                width: 100%;
+                height: auto;
+                min-height: 0;
+                padding: 14px;
+                border-right: none;
+                border-bottom: 1px solid var(--nav-border);
+                overflow: visible;
             }
 
             .sidebar-brand {
-                font-size: 20px;
+                display: block !important;
+                font-size: 22px;
+                margin-bottom: 4px;
             }
 
-            .sidebar-collapse-button {
-                display: none;
+            .sidebar-subtitle {
+                display: block !important;
+                margin-bottom: 14px;
+            }
+
+            .sidebar-section-label {
+                display: none !important;
             }
 
             .sidebar-links {
+                display: flex;
                 flex-direction: row;
+                flex-wrap: wrap;
                 gap: 6px;
-                overflow-x: auto;
-                padding-bottom: 5px;
-                scrollbar-width: thin;
             }
 
-            .sidebar-link {
-                min-width: max-content;
-                min-height: 39px;
-                padding: 8px 11px;
-                gap: 7px;
+            .sidebar-link,
+            .sidebar-nav.collapsed .sidebar-link {
+                width: auto;
+                min-height: 36px;
+                padding: 7px 9px;
                 font-size: 11px;
             }
 
-            .sidebar-link-icon,
-            .sidebar-link-icon svg {
-                width: 16px;
-                height: 16px;
-                min-width: 16px;
-            }
-
-            .sidebar-link.active::before {
-                left: 8px;
-                right: 8px;
-                top: auto;
-                bottom: -4px;
-                width: auto;
-                height: 2px;
+            .sidebar-nav.collapsed .sidebar-link-label {
+                display: inline;
             }
 
             .sidebar-footer {
-                padding-top: 7px;
+                flex-direction: row;
+                margin-top: 12px;
+                padding-top: 10px;
             }
 
-            .sidebar-theme-toggle {
-                width: auto;
-                min-height: 36px;
-                padding: 6px 10px;
+            .sidebar-theme-toggle,
+            .sidebar-collapse-button {
+                flex: 1;
+                justify-content: center;
+            }
+
+            .app-container,
+            .app-container.sidebar-is-collapsed {
+                margin: 0 !important;
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+
+            #backup .backup-actions {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            #backup .backup-action-card {
+                width: 100%;
+                padding: 18px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .sidebar-link {
+                font-size: 10px;
+                padding: 7px;
+            }
+
+            #backup .backup-action-card {
+                padding: 14px;
             }
         }
 
         @media (prefers-reduced-motion: reduce) {
-            .sidebar-nav *,
-            .sidebar-nav *::before,
-            .sidebar-nav *::after {
-                transition: none !important;
+            .sidebar-nav,
+            .sidebar-link,
+            .app-container {
+                transition: none;
             }
         }
     `;
 
     document.head.appendChild(style);
 
-    // ======================================
-    // BUILD SIDEBAR
-    // ======================================
+    // ------------------------------------------
+    // 6. BUILD SIDEBAR
+    // ------------------------------------------
 
-    const sidebar = document.createElement("aside");
+    const sidebar = document.createElement("nav");
     sidebar.className = "sidebar-nav";
     sidebar.setAttribute("aria-label", "Main navigation");
 
-    const sidebarHeader = document.createElement("div");
-    sidebarHeader.className = "sidebar-header";
-
     const brand = document.createElement("div");
     brand.className = "sidebar-brand";
-
-    const brandName = document.createElement("div");
-    brandName.className = "sidebar-brand-name";
-    brandName.append("SPENDLY");
-
-    const dot = document.createElement("span");
-    dot.className = "sidebar-brand-dot";
-    dot.setAttribute("aria-hidden", "true");
-    brandName.appendChild(dot);
+    brand.innerHTML = 'Spendly<span>.</span>';
 
     const subtitle = document.createElement("div");
     subtitle.className = "sidebar-subtitle";
-    subtitle.textContent = "BOLD. INTELLIGENT. IN CONTROL.";
+    subtitle.textContent = "Your money, under control.";
 
-    brand.append(brandName, subtitle);
+    const sectionLabel = document.createElement("div");
+    sectionLabel.className = "sidebar-section-label";
+    sectionLabel.textContent = "Workspace";
 
-    const collapseButton = document.createElement("button");
-    collapseButton.type = "button";
-    collapseButton.className = "sidebar-collapse-button";
-
-    sidebarHeader.append(brand, collapseButton);
-
-    const navigation = document.createElement("nav");
-    navigation.className = "sidebar-links";
-    navigation.setAttribute("aria-label", "Dashboard sections");
+    const linksContainer = document.createElement("div");
+    linksContainer.className = "sidebar-links";
 
     const links = [];
-    const targets = [];
 
-    items.forEach(item => {
-        const target = document.getElementById(item.id);
-        if (!target) return;
-
-        targets.push({ id: item.id, element: target });
-
+    navigationItems.forEach(item => {
         const link = document.createElement("a");
+
         link.className = "sidebar-link";
         link.href = `#${item.id}`;
         link.dataset.section = item.id;
-        link.title = item.label;
-        link.setAttribute("aria-label", item.label);
 
-        const icon = document.createElement("span");
-        icon.className = "sidebar-link-icon";
-        icon.appendChild(createIcon(item.icon));
+        const iconContainer = document.createElement("span");
+        iconContainer.className = "sidebar-link-icon";
+        iconContainer.appendChild(createIcon(item.icon));
 
         const label = document.createElement("span");
         label.className = "sidebar-link-label";
         label.textContent = item.label;
 
-        link.append(icon, label);
-
-        link.addEventListener("click", event => {
-            event.preventDefault();
-
-            target.scrollIntoView({
-                behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-                    ? "auto"
-                    : "smooth",
-                block: "start"
-            });
-
-            history.replaceState(null, "", `#${item.id}`);
-            setActiveLink(item.id);
-        });
-
-        navigation.appendChild(link);
+        link.append(iconContainer, label);
+        linksContainer.appendChild(link);
         links.push(link);
     });
 
-    // ======================================
-    // THEME CONTROL
-    // ======================================
+    // ------------------------------------------
+    // 7. FOOTER CONTROLS
+    // ------------------------------------------
 
     const footer = document.createElement("div");
     footer.className = "sidebar-footer";
+
+    // THEME BUTTON
 
     const themeButton = document.createElement("button");
     themeButton.type = "button";
     themeButton.className = "sidebar-theme-toggle";
 
+    const themeIcon = document.createElement("span");
+    themeIcon.className = "sidebar-theme-icon";
+
+    const themeLabel = document.createElement("span");
+    themeLabel.className = "sidebar-theme-label";
+
+    themeButton.append(themeIcon, themeLabel);
+
+    // COLLAPSE BUTTON
+
+    const collapseButton = document.createElement("button");
+    collapseButton.type = "button";
+    collapseButton.className = "sidebar-collapse-button";
+
+    const collapseIcon = document.createElement("span");
+    collapseIcon.className = "sidebar-collapse-icon";
+
+    const collapseLabel = document.createElement("span");
+    collapseLabel.className = "sidebar-collapse-label";
+
+    collapseButton.append(collapseIcon, collapseLabel);
+
+    footer.append(themeButton, collapseButton);
+
+    sidebar.append(
+        brand,
+        subtitle,
+        sectionLabel,
+        linksContainer,
+        footer
+    );
+
+    app.parentNode.insertBefore(sidebar, app);
+
+    // ------------------------------------------
+    // 8. THEME FUNCTIONALITY
+    // ------------------------------------------
+
     function updateThemeButton() {
-        const dark = theme === "dark";
+        const isDark = currentTheme === "dark";
 
-        themeButton.replaceChildren();
+        themeIcon.replaceChildren(
+            createIcon(isDark ? "sun" : "moon")
+        );
 
-        const icon = document.createElement("span");
-        icon.className = "sidebar-theme-icon";
-        icon.appendChild(createIcon(dark ? "sun" : "moon"));
-
-        const label = document.createElement("span");
-        label.className = "sidebar-theme-label";
-        label.textContent = dark
+        themeLabel.textContent = isDark
             ? "Switch to light mode"
             : "Switch to dark mode";
 
-        themeButton.append(icon, label);
-        themeButton.setAttribute("aria-label", label.textContent);
-        themeButton.setAttribute("aria-pressed", String(dark));
-        themeButton.title = label.textContent;
+        themeButton.setAttribute(
+            "aria-label",
+            themeLabel.textContent
+        );
+
+        themeButton.setAttribute(
+            "aria-pressed",
+            String(!isDark)
+        );
+
+        themeButton.title = themeLabel.textContent;
+    }
+
+    function applyTheme(theme) {
+        currentTheme = theme;
+
+        root.dataset.theme = theme;
+        document.body.dataset.theme = theme;
+        root.style.colorScheme = theme;
+
+        localStorage.setItem(THEME_KEY, theme);
+
+        updateThemeButton();
+
+        window.dispatchEvent(
+            new CustomEvent("spendly:themechange", {
+                detail: { theme }
+            })
+        );
     }
 
     themeButton.addEventListener("click", () => {
-        theme = theme === "dark" ? "light" : "dark";
-        root.dataset.theme = theme;
-
-        try {
-            localStorage.setItem(THEME_KEY, theme);
-        } catch (error) {
-            console.warn("Spendly: Could not save theme.", error);
-        }
-
-        updateThemeButton();
+        applyTheme(
+            currentTheme === "dark" ? "light" : "dark"
+        );
     });
 
-    updateThemeButton();
-    footer.appendChild(themeButton);
+    applyTheme(currentTheme);
 
-    sidebar.append(sidebarHeader, navigation, footer);
-    header.insertAdjacentElement("afterend", sidebar);
+    // ------------------------------------------
+    // 9. SIDEBAR COLLAPSE FUNCTIONALITY
+    // ------------------------------------------
 
-    // ======================================
-    // COLLAPSE CONTROL
-    // ======================================
+    let manuallyCollapsed =
+        localStorage.getItem(COLLAPSE_KEY) === "true";
 
-    let collapsed = false;
-
-    try {
-        collapsed = localStorage.getItem(COLLAPSE_KEY) === "true";
-    } catch (error) {
-        console.warn("Spendly: Could not read sidebar setting.", error);
-    }
-
-    function setCollapsed(value) {
-        collapsed = Boolean(value);
-
-        sidebar.classList.toggle("sidebar-collapsed", collapsed);
-        app.classList.toggle("spendly-sidebar-collapsed", collapsed);
-
-        collapseButton.replaceChildren(
+    function updateCollapseButton() {
+        collapseIcon.replaceChildren(
             createIcon(
-                collapsed ? "panel-left-open" : "panel-left-close"
+                manuallyCollapsed ? "expand" : "collapse"
             )
         );
 
-        collapseButton.title = collapsed
+        collapseLabel.textContent = manuallyCollapsed
             ? "Expand sidebar"
             : "Collapse sidebar";
 
         collapseButton.setAttribute(
             "aria-label",
-            collapseButton.title
+            collapseLabel.textContent
         );
 
         collapseButton.setAttribute(
             "aria-expanded",
-            String(!collapsed)
+            String(!manuallyCollapsed)
         );
 
-        try {
-            localStorage.setItem(COLLAPSE_KEY, String(collapsed));
-        } catch (error) {
-            console.warn("Spendly: Could not save sidebar setting.", error);
-        }
+        collapseButton.title = collapseLabel.textContent;
     }
 
-    collapseButton.addEventListener("click", () => {
-        setCollapsed(!collapsed);
+    function setCollapsed(collapsed) {
+        manuallyCollapsed = collapsed;
+
+        sidebar.classList.toggle(
+            "collapsed",
+            manuallyCollapsed
+        );
+
+        app.classList.toggle(
+            "sidebar-is-collapsed",
+            manuallyCollapsed
+        );
+
+        localStorage.setItem(
+            COLLAPSE_KEY,
+            String(manuallyCollapsed)
+        );
+
+        updateCollapseButton();
+    }
+
+    // Restore saved state.
+    setCollapsed(manuallyCollapsed);
+
+    collapseButton.addEventListener("click", event => {
+        event.preventDefault();
+        event.stopPropagation();
+
+        setCollapsed(!manuallyCollapsed);
     });
 
-    setCollapsed(collapsed);
+    // ------------------------------------------
+    // 10. ACTIVE NAVIGATION
+    // ------------------------------------------
 
-    // ======================================
-    // ACTIVE NAVIGATION
-    // ======================================
+    const sections = navigationItems
+        .map(item => document.getElementById(item.id))
+        .filter(Boolean);
 
-    function setActiveLink(id) {
+    function setActiveLink(sectionId) {
         links.forEach(link => {
-            const active = link.dataset.section === id;
+            const active = link.dataset.section === sectionId;
 
             link.classList.toggle("active", active);
 
@@ -636,16 +847,40 @@
         });
     }
 
-    // ======================================
-    // SECTION OBSERVER
-    // ======================================
+    links.forEach(link => {
+        link.addEventListener("click", event => {
+            const sectionId = link.dataset.section;
+            const target = document.getElementById(sectionId);
+
+            if (!target) return;
+
+            event.preventDefault();
+
+            target.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+
+            history.replaceState(
+                null,
+                "",
+                `${location.pathname}${location.search}#${sectionId}`
+            );
+
+            setActiveLink(sectionId);
+        });
+    });
+
+    // ------------------------------------------
+    // 11. SECTION TRACKING
+    // ------------------------------------------
 
     if ("IntersectionObserver" in window) {
         const observer = new IntersectionObserver(entries => {
             const visible = entries
                 .filter(entry => entry.isIntersecting)
-                .sort(
-                    (a, b) => b.intersectionRatio - a.intersectionRatio
+                .sort((a, b) =>
+                    b.intersectionRatio - a.intersectionRatio
                 );
 
             if (visible.length) {
@@ -653,27 +888,40 @@
             }
         }, {
             rootMargin: "-15% 0px -65% 0px",
-            threshold: [0, 0.25, 0.5, 0.75]
+            threshold: [0, 0.1, 0.25, 0.5]
         });
 
-        targets.forEach(item => observer.observe(item.element));
+        sections.forEach(section => observer.observe(section));
     }
 
-    function updateFromHash() {
-        const id = window.location.hash.slice(1);
+    // ------------------------------------------
+    // 12. REMOVE OLD BACKUP DEEP LINK
+    // ------------------------------------------
 
-        setActiveLink(
-            targets.some(item => item.id === id)
-                ? id
-                : "overview"
+    if (location.hash === "#backup") {
+        history.replaceState(
+            null,
+            "",
+            location.pathname + location.search
         );
+
+        window.scrollTo(0, 0);
     }
 
-    window.addEventListener("hashchange", updateFromHash);
-    window.addEventListener("popstate", updateFromHash);
+    // ------------------------------------------
+    // 13. INITIAL NAVIGATION STATE
+    // ------------------------------------------
 
-    updateFromHash();
+    const initialHash = location.hash.slice(1);
 
-    console.log("Spendly: Matte black sidebar navigation loaded.");
+    if (sections.some(section => section.id === initialHash)) {
+        setActiveLink(initialHash);
+    } else {
+        setActiveLink("overview");
+    }
+
+    console.log(
+        "Spendly Navigation: Initialized successfully."
+    );
 
 })();
