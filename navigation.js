@@ -1,15 +1,11 @@
 
- // ==========================================
- // SPENDLY - NAVIGATION MODULE
- // Modern SVG Icons + Responsive Sidebar
- // ==========================================
+// ==========================================
+// SPENDLY - RESPONSIVE NAVIGATION MODULE
+// Desktop Sidebar + Mobile Hamburger Drawer
+// ==========================================
 
 (() => {
     "use strict";
-
-    // ------------------------------------------
-    // 1. ELEMENTS
-    // ------------------------------------------
 
     const root = document.documentElement;
     const app = document.querySelector(".app-container");
@@ -37,7 +33,7 @@
     const COLLAPSE_KEY = "spendlySidebarCollapsed";
 
     // ------------------------------------------
-    // 2. SVG ICON LIBRARY
+    // 1. ICON LIBRARY
     // ------------------------------------------
 
     const icons = {
@@ -47,87 +43,70 @@
             <rect x="13" y="10" width="8" height="11" rx="1.5"/>
             <rect x="3" y="13" width="8" height="8" rx="1.5"/>
         `,
-
         wallet: `
             <rect x="3" y="6" width="18" height="15" rx="2.5"/>
-            <path d="M3 9h18"/>
-            <path d="M16 14h2"/>
+            <path d="M3 9h18M16 14h2"/>
             <path d="M7 6V4.5A1.5 1.5 0 0 1 8.5 3H19"/>
         `,
-
         budgets: `
-            <path d="M4 19V5"/>
-            <path d="M4 19h17"/>
+            <path d="M4 19V5M4 19h17"/>
             <path d="M7 15l4-4 3 2 6-7"/>
             <path d="M16 6h4v4"/>
         `,
-
         savings: `
             <path d="M19.5 12.5c0 4.2-3.3 7-7.5 7s-7.5-2.8-7.5-7 3.3-7 7.5-7c2.1 0 4 .7 5.4 2"/>
-            <path d="M15 3h5v5"/>
-            <path d="M20 3l-5 5"/>
+            <path d="M15 3h5v5M20 3l-5 5"/>
             <path d="M9 12h.01M15 12h.01"/>
         `,
-
         recurring: `
-            <path d="M20 7v5h-5"/>
-            <path d="M4 17v-5h5"/>
+            <path d="M20 7v5h-5M4 17v-5h5"/>
             <path d="M5.6 9A7 7 0 0 1 18.3 6L20 12"/>
             <path d="M18.4 15A7 7 0 0 1 5.7 18L4 12"/>
         `,
-
         reports: `
             <path d="M7 3h8l5 5v13H7z"/>
-            <path d="M15 3v5h5"/>
-            <path d="M10 13h7M10 17h7M10 9h1"/>
+            <path d="M15 3v5h5M10 13h7M10 17h7M10 9h1"/>
         `,
-
         analytics: `
             <path d="M3 12a9 9 0 1 0 9-9v9z"/>
             <path d="M16 3.5A9 9 0 0 1 20.5 8H12V3"/>
         `,
-
         add: `
             <circle cx="12" cy="12" r="9"/>
             <path d="M12 8v8M8 12h8"/>
         `,
-
         transactions: `
-            <path d="M16 3l4 4-4 4"/>
-            <path d="M4 7h16"/>
-            <path d="M8 21l-4-4 4-4"/>
-            <path d="M20 17H4"/>
+            <path d="M16 3l4 4-4 4M4 7h16"/>
+            <path d="M8 21l-4-4 4-4M20 17H4"/>
         `,
-
         backup: `
             <path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 7a4 4 0 0 1 0 8h-1"/>
-            <path d="M12 12v9"/>
-            <path d="m8.5 17.5 3.5 3.5 3.5-3.5"/>
+            <path d="M12 12v9m-3.5-3.5L12 21l3.5-3.5"/>
         `,
-
         sun: `
             <circle cx="12" cy="12" r="4"/>
             <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/>
         `,
-
         moon: `
             <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.5 8.5 0 1 0 20.5 14.5z"/>
         `,
-
         collapse: `
             <rect x="3" y="3" width="18" height="18" rx="2"/>
-            <path d="M9 3v18"/>
-            <path d="m15 9-3 3 3 3"/>
+            <path d="M9 3v18m6-12-3 3 3 3"/>
         `,
-
         expand: `
             <rect x="3" y="3" width="18" height="18" rx="2"/>
-            <path d="M9 3v18"/>
-            <path d="m13 9 3 3-3 3"/>
+            <path d="M9 3v18m4-12 3 3-3 3"/>
+        `,
+        menu: `
+            <path d="M4 6h16M4 12h16M4 18h16"/>
+        `,
+        close: `
+            <path d="m18 6-12 12M6 6l12 12"/>
         `
     };
 
-    function createIcon(name, className = "") {
+    function createIcon(name) {
         const svg = document.createElementNS(
             "http://www.w3.org/2000/svg",
             "svg"
@@ -143,17 +122,13 @@
         svg.setAttribute("stroke-linejoin", "round");
         svg.setAttribute("aria-hidden", "true");
 
-        if (className) {
-            svg.classList.add(className);
-        }
-
         svg.innerHTML = icons[name] || icons.dashboard;
 
         return svg;
     }
 
     // ------------------------------------------
-    // 3. NAVIGATION ITEMS
+    // 2. NAVIGATION DESTINATIONS
     // ------------------------------------------
 
     const navigationItems = [
@@ -170,7 +145,7 @@
     ];
 
     // ------------------------------------------
-    // 4. THEME MANAGEMENT
+    // 3. THEME
     // ------------------------------------------
 
     function getInitialTheme() {
@@ -184,7 +159,7 @@
     let currentTheme = getInitialTheme();
 
     // ------------------------------------------
-    // 5. STYLES
+    // 4. NAVIGATION STYLES
     // ------------------------------------------
 
     const style = document.createElement("style");
@@ -235,7 +210,7 @@
             box-sizing: border-box;
         }
 
-        /* SIDEBAR */
+        /* DESKTOP SIDEBAR */
 
         .sidebar-nav {
             position: fixed !important;
@@ -243,6 +218,7 @@
             z-index: 10000;
             width: 250px;
             height: 100vh;
+            height: 100dvh;
             display: flex;
             flex-direction: column;
             padding: 24px 14px 18px;
@@ -251,7 +227,7 @@
             background: var(--nav-bg) !important;
             color: var(--nav-text) !important;
             border-right: 1px solid var(--nav-border);
-            transition: width .25s ease, background .25s ease;
+            transition: width .25s ease, transform .25s ease;
         }
 
         .sidebar-brand {
@@ -307,8 +283,7 @@
             text-decoration: none;
             white-space: nowrap;
             cursor: pointer;
-            transition: background .2s ease,
-                        color .2s ease,
+            transition: background .2s ease, color .2s ease,
                         border-color .2s ease;
         }
 
@@ -338,13 +313,6 @@
             height: 20px;
         }
 
-        .sidebar-link-label {
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        /* SIDEBAR FOOTER */
-
         .sidebar-footer {
             display: flex;
             flex-direction: column;
@@ -371,8 +339,6 @@
             font-size: 12px;
             font-weight: 600;
             cursor: pointer;
-            transition: background .2s ease,
-                        border-color .2s ease;
         }
 
         .sidebar-theme-toggle:hover,
@@ -397,7 +363,13 @@
             text-align: left;
         }
 
-        /* MAIN APPLICATION */
+        .sidebar-mobile-heading,
+        .mobile-menu-bar,
+        .mobile-menu-backdrop {
+            display: none;
+        }
+
+        /* APPLICATION CONTENT */
 
         .app-container {
             position: relative !important;
@@ -425,8 +397,6 @@
             box-sizing: border-box;
         }
 
-        /* BACKUP */
-
         #backup {
             width: 100%;
             min-width: 0;
@@ -451,20 +421,7 @@
             box-sizing: border-box;
         }
 
-        #backup .backup-action-card h3 {
-            overflow-wrap: anywhere;
-        }
-
-        #backup .backup-action-card p {
-            line-height: 1.7;
-        }
-
-        #backup .backup-action-card button,
-        #backup .backup-action-card label {
-            max-width: 100%;
-        }
-
-        /* MANUAL COLLAPSE */
+        /* DESKTOP COLLAPSE */
 
         .sidebar-nav.collapsed {
             width: 78px;
@@ -488,18 +445,10 @@
             padding: 10px;
         }
 
-        .sidebar-nav.collapsed .sidebar-link-icon,
-        .sidebar-nav.collapsed .sidebar-theme-icon,
-        .sidebar-nav.collapsed .sidebar-collapse-icon {
-            display: inline-flex;
-        }
-
         .app-container.sidebar-is-collapsed {
             margin-left: 78px !important;
             width: calc(100% - 78px) !important;
         }
-
-        /* MEDIUM DESKTOP */
 
         @media (min-width: 761px) and (max-width: 1100px) {
             .sidebar-nav:not(.collapsed) {
@@ -516,73 +465,291 @@
             }
         }
 
-        /* TABLET AND MOBILE */
+        /* MOBILE HAMBURGER NAVIGATION */
 
         @media (max-width: 760px) {
+
+            html,
+            body {
+                width: 100%;
+                max-width: 100%;
+                overflow-x: hidden !important;
+            }
+
+            html.spendly-menu-open,
+            html.spendly-menu-open body {
+                overflow: hidden !important;
+            }
+
+            /* MOBILE TOP BAR */
+
+            .mobile-menu-bar {
+                position: sticky;
+                top: 0;
+                z-index: 9998;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                width: 100%;
+                height: 64px;
+                min-height: 64px;
+                padding: 0 17px;
+                background: var(--nav-bg);
+                color: var(--nav-text);
+                border-bottom: 1px solid var(--nav-border);
+                box-sizing: border-box;
+            }
+
+            .mobile-menu-brand {
+                color: var(--nav-text);
+                font-size: 22px;
+                font-weight: 850;
+                letter-spacing: -1px;
+            }
+
+            .mobile-menu-brand span {
+                color: var(--nav-accent);
+            }
+
+            .mobile-menu-open-button,
+            .mobile-menu-close-button {
+                width: 42px;
+                height: 42px;
+                min-height: 42px;
+                padding: 9px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                border: 1px solid var(--nav-control-border);
+                border-radius: 10px;
+                background: var(--nav-control);
+                color: var(--nav-text);
+                cursor: pointer;
+            }
+
+            .mobile-menu-open-button svg,
+            .mobile-menu-close-button svg {
+                width: 22px;
+                height: 22px;
+            }
+
+            /* MOBILE DRAWER */
+
             .sidebar-nav,
             .sidebar-nav.collapsed {
-                position: relative !important;
-                inset: auto;
-                width: 100%;
-                height: auto;
-                min-height: 0;
-                padding: 14px;
-                border-right: none;
+                position: fixed !important;
+                inset: 0 auto 0 0 !important;
+                z-index: 10001 !important;
+                display: flex !important;
+                flex-direction: column !important;
+                width: min(86vw, 330px) !important;
+                max-width: 330px !important;
+                height: 100vh !important;
+                height: 100dvh !important;
+                min-height: 0 !important;
+                padding: 20px 16px 24px !important;
+                overflow-x: hidden !important;
+                overflow-y: auto !important;
+                background: var(--nav-bg) !important;
+                border-right: 1px solid var(--nav-border) !important;
+                border-bottom: 0 !important;
+                transform: translateX(-105%);
+                visibility: hidden;
+                transition: transform .25s ease, visibility .25s ease;
+                box-shadow: 12px 0 35px rgba(0,0,0,.35);
+            }
+
+            .sidebar-nav.mobile-open {
+                transform: translateX(0);
+                visibility: visible;
+            }
+
+            .sidebar-mobile-heading {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                padding: 0 4px 15px;
+                margin-bottom: 8px;
                 border-bottom: 1px solid var(--nav-border);
+            }
+
+            .sidebar-nav .sidebar-brand,
+            .sidebar-nav.collapsed .sidebar-brand {
+                display: block !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                text-align: left !important;
+                font-size: 24px;
+            }
+
+            .sidebar-nav .sidebar-subtitle,
+            .sidebar-nav.collapsed .sidebar-subtitle {
+                display: block !important;
+                padding: 0 4px !important;
+                margin: 0 0 22px !important;
+                color: var(--nav-muted);
+            }
+
+            .sidebar-nav .sidebar-section-label {
+                display: block !important;
+                margin-bottom: 10px;
+            }
+
+            .sidebar-nav .sidebar-links {
+                display: flex !important;
+                flex-direction: column !important;
+                flex-wrap: nowrap !important;
+                gap: 5px !important;
+                flex: 1;
+                overflow: visible !important;
+                padding: 0 !important;
+            }
+
+            .sidebar-nav .sidebar-link,
+            .sidebar-nav.collapsed .sidebar-link {
+                display: flex !important;
+                align-items: center !important;
+                justify-content: flex-start !important;
+                width: 100% !important;
+                min-width: 0 !important;
+                min-height: 46px !important;
+                padding: 11px 12px !important;
+                font-size: 13px !important;
+                white-space: nowrap;
+            }
+
+            .sidebar-nav .sidebar-link-label,
+            .sidebar-nav.collapsed .sidebar-link-label {
+                display: inline !important;
                 overflow: visible;
             }
 
-            .sidebar-brand {
-                display: block !important;
-                font-size: 22px;
-                margin-bottom: 4px;
+            .sidebar-nav .sidebar-link-icon {
+                display: inline-flex !important;
+                width: 22px !important;
+                min-width: 22px !important;
             }
 
-            .sidebar-subtitle {
-                display: block !important;
-                margin-bottom: 14px;
+            .sidebar-nav .sidebar-footer {
+                display: flex !important;
+                flex-direction: column !important;
+                gap: 9px;
+                margin-top: 20px !important;
+                padding-top: 16px !important;
+                border-top: 1px solid var(--nav-border);
             }
 
-            .sidebar-section-label {
+            .sidebar-nav .sidebar-theme-toggle {
+                display: flex !important;
+                justify-content: flex-start !important;
+                width: 100% !important;
+            }
+
+            .sidebar-nav .sidebar-collapse-button {
                 display: none !important;
             }
 
-            .sidebar-links {
-                display: flex;
-                flex-direction: row;
-                flex-wrap: wrap;
-                gap: 6px;
+            /* BACKDROP */
+
+            .mobile-menu-backdrop {
+                position: fixed;
+                inset: 0;
+                z-index: 10000;
+                display: block;
+                background: rgba(0,0,0,.58);
+                opacity: 0;
+                visibility: hidden;
+                pointer-events: none;
+                transition: opacity .25s ease, visibility .25s ease;
             }
 
-            .sidebar-link,
-            .sidebar-nav.collapsed .sidebar-link {
-                width: auto;
-                min-height: 36px;
-                padding: 7px 9px;
-                font-size: 11px;
+            .mobile-menu-backdrop.visible {
+                opacity: 1;
+                visibility: visible;
+                pointer-events: auto;
             }
 
-            .sidebar-nav.collapsed .sidebar-link-label {
-                display: inline;
-            }
-
-            .sidebar-footer {
-                flex-direction: row;
-                margin-top: 12px;
-                padding-top: 10px;
-            }
-
-            .sidebar-theme-toggle,
-            .sidebar-collapse-button {
-                flex: 1;
-                justify-content: center;
-            }
+            /* RESET APP POSITIONING */
 
             .app-container,
             .app-container.sidebar-is-collapsed {
+                display: block !important;
+                position: relative !important;
                 margin: 0 !important;
+                padding: 0 !important;
                 width: 100% !important;
                 max-width: 100% !important;
+                min-width: 0 !important;
+                left: auto !important;
+                right: auto !important;
+            }
+
+            /* COMPACT MOBILE ACCOUNT HEADER */
+
+            .app-header {
+                position: relative !important;
+                top: auto !important;
+                margin-top: 0 !important;
+                min-height: 0 !important;
+                padding: 8px 12px !important;
+                display: flex !important;
+                flex-direction: column !important;
+                flex-wrap: nowrap !important;
+                align-items: flex-start !important;
+                gap: 6px !important;
+            }
+
+            /* The mobile bar already displays the Spendly brand. */
+            .app-header > div:first-child {
+                display: none !important;
+            }
+
+            .current-date {
+                display: inline-flex !important;
+                align-items: center !important;
+                width: fit-content !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 6px 10px !important;
+                font-size: 10px !important;
+                line-height: 1.2 !important;
+                white-space: nowrap !important;
+            }
+
+            .spendly-auth-actions {
+                display: flex !important;
+                flex-direction: row !important;
+                align-items: center !important;
+                justify-content: space-between !important;
+                flex-wrap: nowrap !important;
+                gap: 8px !important;
+                width: 100% !important;
+                min-width: 0 !important;
+                margin: 0 !important;
+            }
+
+            .spendly-auth-actions > :first-child {
+                flex: 1 1 auto !important;
+                min-width: 0 !important;
+                overflow: hidden !important;
+                text-overflow: ellipsis !important;
+                white-space: nowrap !important;
+            }
+
+            .spendly-auth-actions button {
+                flex: 0 0 auto !important;
+                margin: 0 !important;
+            }
+
+            /* MAIN CONTENT */
+
+            main {
+                width: 100% !important;
+                max-width: 100% !important;
+                min-width: 0 !important;
+                margin: 0 !important;
+                padding: 18px 15px 25px !important;
             }
 
             #backup .backup-actions {
@@ -596,11 +763,6 @@
         }
 
         @media (max-width: 380px) {
-            .sidebar-link {
-                font-size: 10px;
-                padding: 7px;
-            }
-
             #backup .backup-action-card {
                 padding: 14px;
             }
@@ -608,9 +770,9 @@
 
         @media (prefers-reduced-motion: reduce) {
             .sidebar-nav,
-            .sidebar-link,
+            .mobile-menu-backdrop,
             .app-container {
-                transition: none;
+                transition: none !important;
             }
         }
     `;
@@ -618,16 +780,18 @@
     document.head.appendChild(style);
 
     // ------------------------------------------
-    // 6. BUILD SIDEBAR
+    // 5. BUILD SIDEBAR
     // ------------------------------------------
 
     const sidebar = document.createElement("nav");
     sidebar.className = "sidebar-nav";
     sidebar.setAttribute("aria-label", "Main navigation");
+    sidebar.setAttribute("id", "spendly-main-navigation");
+    sidebar.setAttribute("aria-hidden", "true");
 
     const brand = document.createElement("div");
     brand.className = "sidebar-brand";
-    brand.innerHTML = 'Spendly<span>.</span>';
+    brand.innerHTML = "Spendly<span>.</span>";
 
     const subtitle = document.createElement("div");
     subtitle.className = "sidebar-subtitle";
@@ -644,7 +808,6 @@
 
     navigationItems.forEach(item => {
         const link = document.createElement("a");
-
         link.className = "sidebar-link";
         link.href = `#${item.id}`;
         link.dataset.section = item.id;
@@ -662,14 +825,27 @@
         links.push(link);
     });
 
+    // MOBILE DRAWER HEADING
+
+    const mobileHeading = document.createElement("div");
+    mobileHeading.className = "sidebar-mobile-heading";
+
+    mobileHeading.appendChild(brand);
+
+    const closeButton = document.createElement("button");
+    closeButton.type = "button";
+    closeButton.className = "mobile-menu-close-button";
+    closeButton.setAttribute("aria-label", "Close navigation menu");
+    closeButton.appendChild(createIcon("close"));
+
+    mobileHeading.appendChild(closeButton);
+
     // ------------------------------------------
-    // 7. FOOTER CONTROLS
+    // 6. SIDEBAR FOOTER
     // ------------------------------------------
 
     const footer = document.createElement("div");
     footer.className = "sidebar-footer";
-
-    // THEME BUTTON
 
     const themeButton = document.createElement("button");
     themeButton.type = "button";
@@ -682,8 +858,6 @@
     themeLabel.className = "sidebar-theme-label";
 
     themeButton.append(themeIcon, themeLabel);
-
-    // COLLAPSE BUTTON
 
     const collapseButton = document.createElement("button");
     collapseButton.type = "button";
@@ -700,17 +874,123 @@
     footer.append(themeButton, collapseButton);
 
     sidebar.append(
-        brand,
+        mobileHeading,
         subtitle,
         sectionLabel,
         linksContainer,
         footer
     );
 
+    // INSERT SIDEBAR BEFORE APP
+
     app.parentNode.insertBefore(sidebar, app);
 
     // ------------------------------------------
-    // 8. THEME FUNCTIONALITY
+    // 7. MOBILE MENU BAR
+    // ------------------------------------------
+
+    const mobileBar = document.createElement("div");
+    mobileBar.className = "mobile-menu-bar";
+
+    const mobileBrand = document.createElement("div");
+    mobileBrand.className = "mobile-menu-brand";
+    mobileBrand.innerHTML = "Spendly<span>.</span>";
+
+    const openButton = document.createElement("button");
+    openButton.type = "button";
+    openButton.className = "mobile-menu-open-button";
+    openButton.setAttribute("aria-label", "Open navigation menu");
+    openButton.setAttribute("aria-controls", sidebar.id);
+    openButton.setAttribute("aria-expanded", "false");
+    openButton.appendChild(createIcon("menu"));
+
+    mobileBar.append(mobileBrand, openButton);
+
+    const backdrop = document.createElement("div");
+    backdrop.className = "mobile-menu-backdrop";
+    backdrop.setAttribute("aria-hidden", "true");
+
+    app.parentNode.insertBefore(mobileBar, sidebar);
+    document.body.appendChild(backdrop);
+
+    // ------------------------------------------
+    // 8. MOBILE MENU OPEN / CLOSE
+    // ------------------------------------------
+
+    const mobileQuery = window.matchMedia("(max-width: 760px)");
+
+    let menuOpen = false;
+
+    function openMobileMenu() {
+        if (!mobileQuery.matches) return;
+
+        menuOpen = true;
+
+        sidebar.classList.add("mobile-open");
+        backdrop.classList.add("visible");
+        root.classList.add("spendly-menu-open");
+
+        openButton.setAttribute("aria-expanded", "true");
+        openButton.setAttribute("aria-label", "Close navigation menu");
+        sidebar.setAttribute("aria-hidden", "false");
+
+        closeButton.focus();
+    }
+
+    function closeMobileMenu(returnFocus = true) {
+        menuOpen = false;
+
+        sidebar.classList.remove("mobile-open");
+        backdrop.classList.remove("visible");
+        root.classList.remove("spendly-menu-open");
+
+        openButton.setAttribute("aria-expanded", "false");
+        openButton.setAttribute("aria-label", "Open navigation menu");
+        sidebar.setAttribute("aria-hidden", "true");
+
+        if (returnFocus && mobileQuery.matches) {
+            openButton.focus();
+        }
+    }
+
+    openButton.addEventListener("click", openMobileMenu);
+
+    closeButton.addEventListener("click", () => {
+        closeMobileMenu();
+    });
+
+    backdrop.addEventListener("click", () => {
+        closeMobileMenu();
+    });
+
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && menuOpen) {
+            closeMobileMenu();
+        }
+    });
+
+    function handleViewportChange() {
+        if (!mobileQuery.matches) {
+            closeMobileMenu(false);
+            sidebar.setAttribute("aria-hidden", "false");
+        } else {
+            sidebar.setAttribute(
+                "aria-hidden",
+                menuOpen ? "false" : "true"
+            );
+        }
+    }
+
+    if (mobileQuery.addEventListener) {
+        mobileQuery.addEventListener("change", handleViewportChange);
+    } else {
+        mobileQuery.addListener(handleViewportChange);
+    }
+
+    handleViewportChange();
+
+    // ------------------------------------------
+    // 9. THEME MANAGEMENT
     // ------------------------------------------
 
     function updateThemeButton() {
@@ -764,7 +1044,7 @@
     applyTheme(currentTheme);
 
     // ------------------------------------------
-    // 9. SIDEBAR COLLAPSE FUNCTIONALITY
+    // 10. DESKTOP COLLAPSE
     // ------------------------------------------
 
     let manuallyCollapsed =
@@ -772,9 +1052,7 @@
 
     function updateCollapseButton() {
         collapseIcon.replaceChildren(
-            createIcon(
-                manuallyCollapsed ? "expand" : "collapse"
-            )
+            createIcon(manuallyCollapsed ? "expand" : "collapse")
         );
 
         collapseLabel.textContent = manuallyCollapsed
@@ -797,10 +1075,7 @@
     function setCollapsed(collapsed) {
         manuallyCollapsed = collapsed;
 
-        sidebar.classList.toggle(
-            "collapsed",
-            manuallyCollapsed
-        );
+        sidebar.classList.toggle("collapsed", manuallyCollapsed);
 
         app.classList.toggle(
             "sidebar-is-collapsed",
@@ -815,7 +1090,6 @@
         updateCollapseButton();
     }
 
-    // Restore saved state.
     setCollapsed(manuallyCollapsed);
 
     collapseButton.addEventListener("click", event => {
@@ -826,7 +1100,7 @@
     });
 
     // ------------------------------------------
-    // 10. ACTIVE NAVIGATION
+    // 11. ACTIVE NAVIGATION
     // ------------------------------------------
 
     const sections = navigationItems
@@ -856,6 +1130,8 @@
 
             event.preventDefault();
 
+            closeMobileMenu(false);
+
             target.scrollIntoView({
                 behavior: "smooth",
                 block: "start"
@@ -872,7 +1148,7 @@
     });
 
     // ------------------------------------------
-    // 11. SECTION TRACKING
+    // 12. TRACK VISIBLE SECTION
     // ------------------------------------------
 
     if ("IntersectionObserver" in window) {
@@ -895,20 +1171,6 @@
     }
 
     // ------------------------------------------
-    // 12. REMOVE OLD BACKUP DEEP LINK
-    // ------------------------------------------
-
-    if (location.hash === "#backup") {
-        history.replaceState(
-            null,
-            "",
-            location.pathname + location.search
-        );
-
-        window.scrollTo(0, 0);
-    }
-
-    // ------------------------------------------
     // 13. INITIAL NAVIGATION STATE
     // ------------------------------------------
 
@@ -921,7 +1183,7 @@
     }
 
     console.log(
-        "Spendly Navigation: Initialized successfully."
+        "Spendly Navigation: Responsive navigation initialized."
     );
 
 })();

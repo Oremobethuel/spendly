@@ -13,8 +13,17 @@
         return;
     }
 
-    const DASHBOARD_URL = "index.html";
-    const LOGIN_URL = "login.html";
+    // ==========================================
+    // 1. ENVIRONMENT-AWARE APPLICATION URLS
+    // ==========================================
+
+    const APP_BASE_URL =
+        window.location.hostname === "oremobethuel.github.io"
+            ? new URL("/spendly/", window.location.origin).href
+            : new URL(".", window.location.href).href;
+
+    const DASHBOARD_URL = new URL("index.html", APP_BASE_URL).href;
+    const LOGIN_URL = new URL("login.html", APP_BASE_URL).href;
 
     const isLoginPage = Boolean(
         document.getElementById("spendly-auth-form")
@@ -23,9 +32,37 @@
     let currentSession = null;
     let redirecting = false;
     let initialSessionDispatched = false;
+    let authEventVersion = 0;
 
     // ==========================================
-    // 1. SHARED AUTHENTICATION HELPERS
+    // 2. USER DATA MANAGER INTEGRATION
+    // ==========================================
+
+    function setUserDataSession(session) {
+        const manager = window.SpendlyUserData;
+
+        if (!manager || typeof manager.setSession !== "function") {
+            console.error(
+                "Spendly Auth: User data manager unavailable. " +
+                "Check that user-data-manager.js loads before auth.js."
+            );
+            return false;
+        }
+
+        manager.setSession(session);
+        return true;
+    }
+
+    function invalidateUserDataSession() {
+        const manager = window.SpendlyUserData;
+
+        if (manager && typeof manager.invalidateSession === "function") {
+            manager.invalidateSession();
+        }
+    }
+
+    // ==========================================
+    // 3. SHARED AUTHENTICATION HELPERS
     // ==========================================
 
     function dispatchAuthEvent(event, session) {
@@ -41,10 +78,9 @@
     }
 
     function dispatchInitialSession(session) {
-        if (!session || initialSessionDispatched) return;
+        if (initialSessionDispatched) return;
 
         initialSessionDispatched = true;
-
         dispatchAuthEvent("INITIAL_SESSION", session);
     }
 
@@ -55,8 +91,13 @@
         window.location.replace(url);
     }
 
+    function handleNoSession() {
+        currentSession = null;
+        invalidateUserDataSession();
+    }
+
     // ==========================================
-    // 2. LOGIN PAGE
+    // 4. LOGIN PAGE
     // ==========================================
 
     if (isLoginPage) {
@@ -141,7 +182,7 @@
         });
 
         // ==========================================
-        // 3. LOGIN AND REGISTRATION
+        // 5. LOGIN AND REGISTRATION
         // ==========================================
 
         form.addEventListener("submit", async event => {
@@ -203,7 +244,10 @@
                     const { data, error } =
                         await supabase.auth.signUp({
                             email,
-                            password
+                            password,
+                            options: {
+                                emailRedirectTo: LOGIN_URL
+                            }
                         });
 
                     if (error) throw error;
@@ -246,7 +290,7 @@
         });
 
         // ==========================================
-        // 4. CHECK EXISTING LOGIN SESSION
+        // 6. CHECK EXISTING LOGIN SESSION
         // ==========================================
 
         async function checkLoginSession() {
@@ -274,7 +318,7 @@
         }
 
         // ==========================================
-        // 5. LOGIN AUTH STATE LISTENER
+        // 7. LOGIN AUTH STATE LISTENER
         // ==========================================
 
         supabase.auth.onAuthStateChange((event, session) => {
@@ -299,7 +343,7 @@
     }
 
     // ==========================================
-    // 6. DASHBOARD SESSION CONTROLS
+    // 8. DASHBOARD SESSION CONTROLS
     // ==========================================
 
     const header = document.querySelector(".app-header");
@@ -335,6 +379,7 @@
 
                     if (error) throw error;
 
+                    handleNoSession();
                     redirectTo(LOGIN_URL);
 
                 } catch (error) {
@@ -370,12 +415,23 @@
     }
 
     // ==========================================
-    // 7. HANDLE VERIFIED SESSION
+    // 9. HANDLE VERIFIED SESSION
     // ==========================================
 
     function handleSession(session) {
         if (!session?.user) {
-            currentSession = null;
+            handleNoSession();
+            return;
+        }
+
+        // Establish the user-data boundary before notifying
+        // other application modules about authentication.
+        const managerReady = setUserDataSession(session);
+
+        if (!managerReady) {
+            document.documentElement.classList.add(
+                "spendly-auth-pending"
+            );
             return;
         }
 
@@ -383,7 +439,6 @@
 
         createSessionControls(session.user);
 
-        // Reveal the dashboard after a valid session is found.
         document.documentElement.classList.remove(
             "spendly-auth-pending"
         );
@@ -394,53 +449,57 @@
     }
 
     // ==========================================
-    // 8. DASHBOARD AUTH STATE LISTENER
+    // 10. DASHBOARD AUTH STATE LISTENER
     // ==========================================
 
     supabase.auth.onAuthStateChange((event, session) => {
+        authEventVersion++;
 
         if (event === "INITIAL_SESSION") {
             if (session?.user) {
                 handleSession(session);
                 dispatchInitialSession(session);
             } else {
-                currentSession = null;
+                handleNoSession();
+                dispatchInitialSession(null);
                 redirectTo(LOGIN_URL);
             }
 
             return;
         }
 
-        dispatchAuthEvent(event, session);
-
-        if (event === "SIGNED_OUT") {
-            currentSession = null;
-            redirectTo(LOGIN_URL);
-            return;
-        }
-
-        if (!session?.user) {
-            currentSession = null;
+        if (event === "SIGNED_OUT" || !session?.user) {
+            handleNoSession();
+            dispatchAuthEvent(event, null);
             redirectTo(LOGIN_URL);
             return;
         }
 
         handleSession(session);
+        dispatchAuthEvent(event, session);
     });
 
     // ==========================================
-    // 9. VERIFY DASHBOARD SESSION
+    // 11. VERIFY DASHBOARD SESSION
     // ==========================================
 
     async function initializeDashboardAuth() {
+        const startingVersion = authEventVersion;
+
         try {
             const { data, error } =
                 await supabase.auth.getSession();
 
             if (error) throw error;
 
+            // An auth event occurred while getSession() was running.
+            // Do not allow an older result to overwrite newer state.
+            if (startingVersion !== authEventVersion) {
+                return;
+            }
+
             if (!data.session?.user) {
-                currentSession = null;
+                handleNoSession();
                 redirectTo(LOGIN_URL);
                 return;
             }
@@ -454,13 +513,13 @@
                 error
             );
 
-            // Keep the dashboard hidden if verification fails.
+            handleNoSession();
             redirectTo(LOGIN_URL);
         }
     }
 
     // ==========================================
-    // 10. PUBLIC AUTHENTICATION HELPERS
+    // 12. PUBLIC AUTHENTICATION HELPERS
     // ==========================================
 
     window.spendlyAuth = {
@@ -477,12 +536,13 @@
 
             if (error) throw error;
 
+            handleNoSession();
             redirectTo(LOGIN_URL);
         }
     };
 
     // ==========================================
-    // 11. START AUTHENTICATION
+    // 13. START AUTHENTICATION
     // ==========================================
 
     initializeDashboardAuth();

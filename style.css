@@ -2628,3 +2628,68 @@ textarea:focus-visible {
         transition: none;
     }
 }
+
+/* =========================================================
+   SPENDLY — LIGHT MODE CARD FIX
+   Add this as the FINAL section of style.css
+   ========================================================= */
+
+:root[data-theme="light"] .welcome-panel {
+    color: var(--text);
+    background: linear-gradient(120deg, #ffffff 0%, #eef4ff 65%, #e4efff 100%);
+    border-color: var(--border);
+    box-shadow: var(--shadow-md);
+}
+
+:root[data-theme="light"] .welcome-tag {
+    color: #34516f;
+    background: #e8f0fc;
+    border-color: #cbdaf0;
+}
+
+:root[data-theme="light"] .welcome-panel h2 {
+    color: var(--text-strong);
+}
+
+:root[data-theme="light"] .welcome-panel p {
+    color: var(--muted);
+}
+
+:root[data-theme="light"] .welcome-secondary {
+    color: var(--text);
+    background: #ffffff;
+    border-color: var(--border-strong);
+}
+
+:root[data-theme="light"] .welcome-secondary:hover {
+    color: var(--text-strong);
+    background: #edf2f8;
+}
+
+:root[data-theme="light"] .welcome-circle {
+    border-color: rgba(37, 99, 235, 0.16);
+}
+
+:root[data-theme="light"] .circle-two {
+    background: rgba(37, 99, 235, 0.04);
+}
+
+:root[data-theme="light"] .welcome-symbol {
+    color: var(--primary);
+    background: rgba(37, 99, 235, 0.07);
+    border-color: rgba(37, 99, 235, 0.18);
+}
+
+:root[data-theme="light"] .balance-card {
+    color: var(--text);
+    background: linear-gradient(135deg, #ffffff, #edf3ff);
+    border-color: var(--border);
+}
+
+:root[data-theme="light"] .balance-card p {
+    color: var(--muted);
+}
+
+:root[data-theme="light"] .balance-card h2 {
+    color: var(--text-strong);
+}
