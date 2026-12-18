@@ -343,13 +343,235 @@
     }
 
     // ==========================================
-    // 8. DASHBOARD SESSION CONTROLS
+    // 8. DASHBOARD HEADER DESIGN
     // ==========================================
 
     const header = document.querySelector(".app-header");
 
+    function installHeaderStyles() {
+        if (!header) return;
+
+        header.classList.add("spendly-header-layout");
+
+        if (document.getElementById("spendly-header-responsive-styles")) {
+            return;
+        }
+
+        const style = document.createElement("style");
+
+        style.id = "spendly-header-responsive-styles";
+
+        style.textContent = `
+
+            /* ======================================
+               SPENDLY RESPONSIVE ACCOUNT HEADER
+               ====================================== */
+
+            .app-header.spendly-header-layout {
+                display: grid !important;
+                grid-template-columns: minmax(180px, 1fr) auto auto !important;
+                align-items: center !important;
+                justify-content: initial !important;
+                gap: 16px 20px !important;
+                min-height: 88px !important;
+                padding: 17px 34px !important;
+                flex-wrap: nowrap !important;
+            }
+
+            .app-header.spendly-header-layout > div:first-child {
+                display: block !important;
+                min-width: 0 !important;
+            }
+
+            .app-header.spendly-header-layout .current-date {
+                display: inline-flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                width: fit-content !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+                white-space: nowrap !important;
+            }
+
+            /* AUTHENTICATION CONTROLS */
+
+            .app-header.spendly-header-layout .spendly-session-controls {
+                display: flex !important;
+                align-items: center !important;
+                justify-content: flex-end !important;
+                gap: 12px !important;
+                min-width: 0 !important;
+                width: auto !important;
+                margin: 0 !important;
+            }
+
+            .app-header.spendly-header-layout .spendly-session-email {
+                display: block !important;
+                min-width: 0 !important;
+                max-width: 260px !important;
+                overflow: hidden !important;
+                text-overflow: ellipsis !important;
+                white-space: nowrap !important;
+                color: var(--text) !important;
+                font-size: 12px !important;
+                font-weight: 650 !important;
+            }
+
+            .app-header.spendly-header-layout .spendly-logout-button {
+                flex: 0 0 auto !important;
+                min-height: 38px !important;
+                padding: 8px 15px !important;
+                border: 1px solid var(--border-strong) !important;
+                border-radius: var(--radius-sm) !important;
+                background: var(--surface) !important;
+                color: var(--text) !important;
+                font-size: 12px !important;
+                font-weight: 700 !important;
+                white-space: nowrap !important;
+                cursor: pointer !important;
+                transition: var(--transition) !important;
+            }
+
+            .app-header.spendly-header-layout .spendly-logout-button:hover:not(:disabled) {
+                color: var(--danger) !important;
+                border-color: var(--danger) !important;
+            }
+
+            .app-header.spendly-header-layout .spendly-logout-button:disabled {
+                opacity: 0.65 !important;
+                cursor: not-allowed !important;
+            }
+
+            /* ======================================
+               TABLET AND MOBILE
+               ====================================== */
+
+            @media (max-width: 900px) {
+
+                .app-header.spendly-header-layout {
+                    display: flex !important;
+                    flex-direction: column !important;
+                    align-items: stretch !important;
+                    justify-content: flex-start !important;
+                    flex-wrap: nowrap !important;
+                    gap: 8px !important;
+                    width: 100% !important;
+                    min-height: 0 !important;
+                    padding: 12px 16px !important;
+                }
+
+                /* The mobile navigation bar already
+                   displays the Spendly brand. */
+
+                .app-header.spendly-header-layout > div:first-child {
+                    display: none !important;
+                }
+
+                .app-header.spendly-header-layout .current-date {
+                    display: flex !important;
+                    flex-direction: column !important;
+                    align-items: flex-start !important;
+                    justify-content: center !important;
+                    width: fit-content !important;
+                    max-width: 100% !important;
+                    padding: 7px 11px !important;
+                    margin: 0 !important;
+                    font-size: 11px !important;
+                    line-height: 1.35 !important;
+                    white-space: normal !important;
+                    text-align: left !important;
+                }
+
+                .app-header.spendly-header-layout .current-date::before {
+                    content: "TODAY";
+                    display: block;
+                    margin-bottom: 2px;
+                    color: var(--muted);
+                    font-size: 9px;
+                    font-weight: 800;
+                    letter-spacing: 1px;
+                }
+
+                .app-header.spendly-header-layout .spendly-session-controls {
+                    display: flex !important;
+                    flex-direction: row !important;
+                    align-items: center !important;
+                    justify-content: space-between !important;
+                    flex-wrap: nowrap !important;
+                    gap: 8px !important;
+                    width: 100% !important;
+                    min-width: 0 !important;
+                    margin: 0 !important;
+                }
+
+                .app-header.spendly-header-layout .spendly-session-email {
+                    flex: 1 1 auto !important;
+                    min-width: 0 !important;
+                    max-width: none !important;
+                    overflow: hidden !important;
+                    text-overflow: ellipsis !important;
+                    white-space: nowrap !important;
+                    font-size: 11px !important;
+                }
+
+                .app-header.spendly-header-layout .spendly-logout-button {
+                    flex: 0 0 auto !important;
+                    min-height: 36px !important;
+                    padding: 7px 12px !important;
+                    margin: 0 !important;
+                    font-size: 11px !important;
+                }
+            }
+
+            /* SMALL PHONES */
+
+            @media (max-width: 380px) {
+
+                .app-header.spendly-header-layout {
+                    padding: 10px 12px !important;
+                    gap: 7px !important;
+                }
+
+                .app-header.spendly-header-layout .spendly-session-controls {
+                    gap: 6px !important;
+                }
+
+                .app-header.spendly-header-layout .spendly-session-email {
+                    font-size: 10px !important;
+                }
+
+                .app-header.spendly-header-layout .spendly-logout-button {
+                    padding: 6px 9px !important;
+                    font-size: 10px !important;
+                }
+            }
+        `;
+
+        document.head.appendChild(style);
+    }
+
+    // navigation.js injects its mobile styles during its
+    // deferred execution. Install our header styles after
+    // that so the responsive header rules take priority.
+
+    if (document.readyState === "loading") {
+        document.addEventListener(
+            "DOMContentLoaded",
+            installHeaderStyles,
+            { once: true }
+        );
+    } else {
+        installHeaderStyles();
+    }
+
+    // ==========================================
+    // 9. DASHBOARD SESSION CONTROLS
+    // ==========================================
+
     function createSessionControls(user) {
         if (!header) return;
+
+        header.classList.add("spendly-header-layout");
 
         let controls = header.querySelector(
             ".spendly-session-controls"
@@ -415,7 +637,7 @@
     }
 
     // ==========================================
-    // 9. HANDLE VERIFIED SESSION
+    // 10. HANDLE VERIFIED SESSION
     // ==========================================
 
     function handleSession(session) {
@@ -449,7 +671,7 @@
     }
 
     // ==========================================
-    // 10. DASHBOARD AUTH STATE LISTENER
+    // 11. DASHBOARD AUTH STATE LISTENER
     // ==========================================
 
     supabase.auth.onAuthStateChange((event, session) => {
@@ -480,7 +702,7 @@
     });
 
     // ==========================================
-    // 11. VERIFY DASHBOARD SESSION
+    // 12. VERIFY DASHBOARD SESSION
     // ==========================================
 
     async function initializeDashboardAuth() {
@@ -519,7 +741,7 @@
     }
 
     // ==========================================
-    // 12. PUBLIC AUTHENTICATION HELPERS
+    // 13. PUBLIC AUTHENTICATION HELPERS
     // ==========================================
 
     window.spendlyAuth = {
@@ -542,7 +764,7 @@
     };
 
     // ==========================================
-    // 13. START AUTHENTICATION
+    // 14. START AUTHENTICATION
     // ==========================================
 
     initializeDashboardAuth();

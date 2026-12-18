@@ -1,4 +1,3 @@
-
 // ==========================================
 // SPENDLY - RESPONSIVE NAVIGATION MODULE
 // Desktop Sidebar + Mobile Hamburger Drawer
@@ -85,7 +84,7 @@
         `,
         sun: `
             <circle cx="12" cy="12" r="4"/>
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l-1.42-1.42M17.65 6.35l1.42-1.42"/>
         `,
         moon: `
             <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.5 8.5 0 1 0 20.5 14.5z"/>
@@ -787,7 +786,6 @@
     sidebar.className = "sidebar-nav";
     sidebar.setAttribute("aria-label", "Main navigation");
     sidebar.setAttribute("id", "spendly-main-navigation");
-    sidebar.setAttribute("aria-hidden", "true");
 
     const brand = document.createElement("div");
     brand.className = "sidebar-brand";
@@ -915,16 +913,42 @@
 
     // ------------------------------------------
     // 8. MOBILE MENU OPEN / CLOSE
+    // ACCESSIBILITY + FOCUS MANAGEMENT
     // ------------------------------------------
 
     const mobileQuery = window.matchMedia("(max-width: 760px)");
 
     let menuOpen = false;
 
+    function showSidebarToAssistiveTechnology() {
+        sidebar.removeAttribute("aria-hidden");
+        sidebar.removeAttribute("inert");
+    }
+
+    function hideMobileSidebar() {
+        // The desktop sidebar remains visible and accessible,
+        // even when its visual width is collapsed.
+        if (!mobileQuery.matches) {
+            showSidebarToAssistiveTechnology();
+            return;
+        }
+
+        // Move focus out before making the mobile drawer inert.
+        if (sidebar.contains(document.activeElement)) {
+            openButton.focus();
+        }
+
+        sidebar.setAttribute("aria-hidden", "true");
+        sidebar.setAttribute("inert", "");
+    }
+
     function openMobileMenu() {
         if (!mobileQuery.matches) return;
 
         menuOpen = true;
+
+        // Restore accessibility before opening the drawer.
+        showSidebarToAssistiveTechnology();
 
         sidebar.classList.add("mobile-open");
         backdrop.classList.add("visible");
@@ -932,7 +956,6 @@
 
         openButton.setAttribute("aria-expanded", "true");
         openButton.setAttribute("aria-label", "Close navigation menu");
-        sidebar.setAttribute("aria-hidden", "false");
 
         closeButton.focus();
     }
@@ -940,16 +963,28 @@
     function closeMobileMenu(returnFocus = true) {
         menuOpen = false;
 
+        // On mobile, move focus out before hiding the drawer.
+        if (mobileQuery.matches) {
+            if (
+                returnFocus ||
+                sidebar.contains(document.activeElement)
+            ) {
+                openButton.focus();
+            }
+        }
+
         sidebar.classList.remove("mobile-open");
         backdrop.classList.remove("visible");
         root.classList.remove("spendly-menu-open");
 
         openButton.setAttribute("aria-expanded", "false");
         openButton.setAttribute("aria-label", "Open navigation menu");
-        sidebar.setAttribute("aria-hidden", "true");
 
-        if (returnFocus && mobileQuery.matches) {
-            openButton.focus();
+        if (mobileQuery.matches) {
+            hideMobileSidebar();
+        } else {
+            // Never apply aria-hidden or inert to the desktop sidebar.
+            showSidebarToAssistiveTechnology();
         }
     }
 
@@ -972,12 +1007,11 @@
     function handleViewportChange() {
         if (!mobileQuery.matches) {
             closeMobileMenu(false);
-            sidebar.setAttribute("aria-hidden", "false");
+            showSidebarToAssistiveTechnology();
+        } else if (menuOpen) {
+            showSidebarToAssistiveTechnology();
         } else {
-            sidebar.setAttribute(
-                "aria-hidden",
-                menuOpen ? "false" : "true"
-            );
+            hideMobileSidebar();
         }
     }
 
@@ -1130,7 +1164,7 @@
 
             event.preventDefault();
 
-            closeMobileMenu(false);
+            closeMobileMenu();
 
             target.scrollIntoView({
                 behavior: "smooth",
